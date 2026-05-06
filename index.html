@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basketball NBA</title>
+  <style>
+    :root {
+      --bg: #f6f1e8;
+      --surface: rgba(255, 251, 245, 0.88);
+      --surface-soft: rgba(255, 249, 241, 0.75);
+      --text: #171513;
+      --muted: #6e655c;
+      --line: rgba(63, 45, 28, 0.12);
+      --accent: #d65b33;
+      --accent-dark: #a84221;
+      --green: #2f7854;
+      --shadow: 0 22px 55px rgba(74, 49, 28, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --max-width: 1160px;
+      --page-bg:
+        radial-gradient(circle at top left, rgba(214, 91, 51, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(47, 120, 84, 0.12), transparent 24%),
+        linear-gradient(180deg, #f8f4ec 0%, #efe4d2 100%);
+      --hero-panel:
+        linear-gradient(135deg, rgba(21, 20, 20, 0.94), rgba(70, 37, 23, 0.92)),
+        linear-gradient(45deg, rgba(214, 91, 51, 0.22), transparent);
+      --hero-text: #fff7ef;
+      --hero-muted: rgba(255, 247, 239, 0.78);
+      --eyebrow-bg: rgba(255, 255, 255, 0.08);
+      --eyebrow-border: rgba(255, 255, 255, 0.1);
+      --eyebrow-text: rgba(255, 247, 239, 0.86);
+      --input-bg: #fff;
+      --feedback-bg: rgba(214, 91, 51, 0.08);
+      --feedback-text: #65402c;
+      --switch-bg: rgba(23, 21, 19, 0.06);
+      --switch-active-bg: #fff;
+      --switch-active-text: var(--text);
+    }
+
+    body[data-theme="dark"] {
+      --surface: rgba(25, 24, 23, 0.84);
+      --surface-soft: rgba(26, 24, 23, 0.88);
+      --text: #f3ede4;
+      --muted: #c1b6a8;
+      --line: rgba(255, 244, 229, 0.1);
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.34);
+      --page-bg:
+        radial-gradient(circle at top left, rgba(214, 91, 51, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(47, 120, 84, 0.14), transparent 24%),
+        linear-gradient(180deg, #181614 0%, #241f1a 100%);
+      --hero-panel:
+        linear-gradient(135deg, rgba(14, 14, 14, 0.96), rgba(40, 24, 18, 0.96)),
+        linear-gradient(45deg, rgba(214, 91, 51, 0.18), transparent);
+      --hero-text: #fff8ef;
+      --hero-muted: rgba(255, 247, 239, 0.74);
+      --eyebrow-bg: rgba(255, 255, 255, 0.06);
+      --eyebrow-border: rgba(255, 255, 255, 0.08);
+      --eyebrow-text: rgba(255, 247, 239, 0.82);
+      --input-bg: #171513;
+      --feedback-bg: rgba(255, 255, 255, 0.06);
+      --feedback-text: #e7dccf;
+      --switch-bg: rgba(255, 255, 255, 0.08);
+      --switch-active-bg: #f3ede4;
+      --switch-active-text: #171513;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--page-bg);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      width: min(var(--max-width), calc(100% - 28px));
+      margin: 22px auto 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: var(--shadow);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-ball {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-ball::before,
+    .brand-ball::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 247, 237, 0.92);
+      border-radius: 999px;
+    }
+
+    .brand-ball::before {
+      width: 2px;
+      height: 42px;
+      left: 20px;
+      top: 0;
+    }
+
+    .brand-ball::after {
+      inset: -6px;
+      border: 2px solid rgba(255, 247, 237, 0.92);
+      background: transparent;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--text);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--switch-bg);
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--switch-active-bg);
+      color: var(--switch-active-text);
+    }
+
+    .hero {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    .hero-main,
+    .hero-side {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-main {
+      padding: 34px;
+      background: var(--hero-panel);
+      color: var(--hero-text);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      bottom: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 193, 138, 0.08);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--eyebrow-bg);
+      border: 1px solid var(--eyebrow-border);
+      color: var(--eyebrow-text);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .hero-main h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(2.5rem, 6vw, 4.8rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      max-width: 620px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-main p,
+    .hero-side p,
+    footer {
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    .hero-main p {
+      max-width: 580px;
+      color: var(--hero-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-side {
+      padding: 26px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .hero-side h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-side p {
+      color: var(--muted);
+    }
+
+    .search-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--input-bg);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      font: inherit;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: rgba(214, 91, 51, 0.55);
+      box-shadow: 0 0 0 4px rgba(214, 91, 51, 0.12);
+    }
+
+    .search-box button {
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      background: linear-gradient(135deg, var(--green), #22563b);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .search-feedback {
+      min-height: 24px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--feedback-bg);
+      color: var(--feedback-text);
+      font-size: 0.92rem;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-btn {
+      border: 0;
+      background: var(--switch-bg);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    footer {
+      padding: 22px 8px 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .topbar {
+        border-radius: 28px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .search-box {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-main,
+      .hero-side {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-ball" aria-hidden="true"></div>
+        <div class="brand-title">Basketball NBA</div>
+      </div>
+
+      <nav class="nav">
+        <a href="index.html" class="active" data-i18n="navHome">Accueil</a>
+        <a href="quiz.html" data-i18n="navQuiz">Quiz</a>
+      </nav>
+
+      <div class="toolbar">
+        <button class="theme-btn" id="themeToggle">Mode sombre</button>
+        <div class="lang-switch" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-main">
+          <div class="eyebrow" data-i18n="eyebrow">Site basket NBA</div>
+          <h1 data-i18n="heroTitle">Basketball NBA</h1>
+          <p data-i18n="heroText">
+            Un site simple pour jouer avec une base de joueurs NBA, leurs équipes et leurs pays.
+          </p>
+        </div>
+
+        <aside class="hero-side">
+          <h2 data-i18n="searchTitle">Recherche</h2>
+          <p data-i18n="searchText">Cherche un joueur NBA, une équipe ou un pays directement dans le site.</p>
+          <div class="search-box">
+            <input
+              id="searchInput"
+              type="text"
+              data-placeholder-fr="Exemple : Stephen Curry, Lakers, Canada"
+              data-placeholder-en="Example: Stephen Curry, Lakers, Canada"
+              placeholder="Exemple : Stephen Curry, Lakers, Canada"
+            />
+            <button id="searchButton" data-i18n="searchButton">Rechercher</button>
+          </div>
+          <div class="search-feedback" id="searchFeedback" data-i18n="searchDefault">
+            La recherche s'affichera ici, directement dans la page.
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer>
+      <span data-i18n="footerText">Accueil bilingue simple pour Basketball NBA.</span>
+    </footer>
+  </div>
+
+  <script>
+    const translations = {
+      fr: {
+        navHome: "Accueil",
+        navQuiz: "Quiz",
+        eyebrow: "Site basket NBA",
+        heroTitle: "Basketball NBA",
+        heroText: "Un site simple pour jouer avec une base de joueurs NBA, leurs équipes et leurs pays.",
+        searchTitle: "Recherche",
+        searchText: "Cherche un joueur NBA, une équipe ou un pays directement dans le site.",
+        searchButton: "Rechercher",
+        searchDefault: "La recherche s'affichera ici, directement dans la page.",
+        searchEmpty: "Entre un nom dans la recherche.",
+        searchReady: "Recherche prête pour",
+        footerText: "Accueil bilingue simple pour Basketball NBA.",
+        themeDark: "Mode sombre",
+        themeLight: "Mode clair"
+      },
+      en: {
+        navHome: "Home",
+        navQuiz: "Quiz",
+        eyebrow: "NBA basketball website",
+        heroTitle: "Basketball NBA",
+        heroText: "A simple website to play with an NBA player database, their teams, and their countries.",
+        searchTitle: "Search",
+        searchText: "Search for an NBA player, a team, or a country directly inside the website.",
+        searchButton: "Search",
+        searchDefault: "Search results will appear here, directly inside the page.",
+        searchEmpty: "Type a name in the search bar.",
+        searchReady: "Search ready for",
+        footerText: "Simple bilingual homepage for Basketball NBA.",
+        themeDark: "Dark mode",
+        themeLight: "Light mode"
+      }
+    };
+
+    const langButtons = document.querySelectorAll(".lang-btn");
+    const translatableNodes = document.querySelectorAll("[data-i18n]");
+    const searchInput = document.getElementById("searchInput");
+    const searchButton = document.getElementById("searchButton");
+    const searchFeedback = document.getElementById("searchFeedback");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeStorageKey = "basketball-site-theme";
+    let currentLang = "fr";
+
+    function updateThemeLabel() {
+      themeToggle.textContent = document.body.dataset.theme === "dark"
+        ? translations[currentLang].themeLight
+        : translations[currentLang].themeDark;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      translatableNodes.forEach((node) => {
+        const key = node.dataset.i18n;
+        if (translations[lang][key]) {
+          node.textContent = translations[lang][key];
+        }
+      });
+
+      searchInput.placeholder =
+        lang === "fr"
+          ? searchInput.dataset.placeholderFr
+          : searchInput.dataset.placeholderEn;
+
+      langButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.lang === lang);
+      });
+
+      updateThemeLabel();
+    }
+
+    function applyTheme(theme) {
+      document.body.dataset.theme = theme;
+      updateThemeLabel();
+      localStorage.setItem(themeStorageKey, theme);
+    }
+
+    function handleSearch() {
+      const query = searchInput.value.trim();
+      searchFeedback.textContent = query
+        ? `${translations[currentLang].searchReady} "${query}".`
+        : translations[currentLang].searchEmpty;
+    }
+
+    langButtons.forEach((button) => {
+      button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+    });
+
+    themeToggle.addEventListener("click", () => {
+      applyTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+    });
+
+    searchButton.addEventListener("click", handleSearch);
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") handleSearch();
+    });
+
+    applyLanguage("fr");
+    applyTheme(localStorage.getItem(themeStorageKey) || "light");
+  </script>
+</body>
+</html>

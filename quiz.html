@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz NBA | Basketball NBA</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-strong: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.72);
+      --text: #151923;
+      --muted: #647084;
+      --line: rgba(31, 42, 68, 0.12);
+      --primary: #1d4ed8;
+      --primary-strong: #0f2f75;
+      --accent: #d71920;
+      --green: #168052;
+      --red: #b4232c;
+      --warn: #b7791f;
+      --shadow: 0 20px 60px rgba(30, 46, 90, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --max-width: 1220px;
+      --switch-bg: rgba(20, 28, 44, 0.08);
+      --switch-active-bg: #ffffff;
+      --switch-active-text: #151923;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #101521;
+      --surface: rgba(21, 28, 43, 0.9);
+      --surface-strong: #151c2b;
+      --surface-soft: rgba(21, 28, 43, 0.72);
+      --text: #f4f7fb;
+      --muted: #a9b4c6;
+      --line: rgba(240, 246, 255, 0.12);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      --switch-bg: rgba(255, 255, 255, 0.08);
+      --switch-active-bg: #f4f7fb;
+      --switch-active-text: #101521;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(29, 78, 216, 0.12), transparent 34%),
+        linear-gradient(225deg, rgba(215, 25, 32, 0.12), transparent 36%),
+        var(--bg);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(var(--max-width), calc(100% - 28px));
+      margin: 22px auto 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-soft);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+    }
+
+    .brand-ball {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background:
+        linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, 0.9) 47%, rgba(255, 255, 255, 0.9) 53%, transparent 53%),
+        radial-gradient(circle at 50% 50%, transparent 42%, rgba(255, 255, 255, 0.88) 43%, rgba(255, 255, 255, 0.88) 47%, transparent 48%),
+        linear-gradient(145deg, var(--accent), #f58a22);
+      box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .nav,
+    .toolbar,
+    .lang-switch,
+    .difficulty-tabs,
+    .actions,
+    .answer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      color: var(--text);
+    }
+
+    .theme-btn,
+    .lang-btn,
+    .mode-btn,
+    .secondary-btn,
+    .difficulty-btn,
+    .answer-btn,
+    .guess-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .theme-btn,
+    .lang-switch {
+      background: var(--switch-bg);
+    }
+
+    .theme-btn,
+    .lang-btn,
+    .secondary-btn,
+    .difficulty-btn {
+      color: var(--muted);
+    }
+
+    .lang-switch {
+      padding: 4px;
+    }
+
+    .lang-btn {
+      background: transparent;
+    }
+
+    .lang-btn.active {
+      background: var(--switch-active-bg);
+      color: var(--switch-active-text);
+    }
+
+    .hero {
+      margin-top: 22px;
+      padding: 36px 6px 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: 3.4rem;
+      line-height: 1;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .quiz-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .quiz-card,
+    .panel,
+    .guess-row,
+    .status,
+    .table-wrap {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .quiz-card {
+      min-height: 220px;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+    }
+
+    .quiz-card h2,
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .quiz-card p,
+    .panel p,
+    .status,
+    footer {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .tag {
+      display: inline-flex;
+      width: fit-content;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .mode-btn,
+    .difficulty-btn.active,
+    .guess-btn,
+    .answer-btn.primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+    }
+
+    .secondary-btn,
+    .difficulty-btn {
+      background: var(--switch-bg);
+    }
+
+    .panel {
+      display: none;
+      margin-top: 18px;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+    }
+
+    .panel.show {
+      display: block;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .daily-stage {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .mystery-card {
+      min-height: 360px;
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(160deg, rgba(29, 78, 216, 0.18), rgba(215, 25, 32, 0.12)),
+        var(--surface-strong);
+      border: 1px solid var(--line);
+      padding: 20px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .player-photo {
+      width: 150px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 2.3rem;
+      font-weight: 900;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.16), transparent),
+        linear-gradient(135deg, var(--primary), var(--accent));
+      border: 5px solid rgba(255, 255, 255, 0.76);
+      box-shadow: 0 18px 36px rgba(20, 28, 44, 0.24);
+      overflow: hidden;
+    }
+
+    .player-photo.small {
+      width: 54px;
+      font-size: 1rem;
+      border-width: 2px;
+      box-shadow: none;
+    }
+
+    .mystery-name {
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+
+    .guess-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .guess-form input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      color: var(--text);
+      background: var(--surface-strong);
+      outline: none;
+    }
+
+    .guess-form input:focus {
+      border-color: rgba(29, 78, 216, 0.55);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+
+    .status {
+      min-height: 54px;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-strong);
+    }
+
+    .status.good {
+      color: var(--green);
+      background: rgba(22, 128, 82, 0.12);
+    }
+
+    .status.bad {
+      color: var(--red);
+      background: rgba(180, 35, 44, 0.12);
+    }
+
+    .guesses {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .guess-row {
+      padding: 14px;
+      border-radius: var(--radius-lg);
+    }
+
+    .guess-player {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-weight: 900;
+    }
+
+    .guess-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cell {
+      min-height: 84px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      overflow-wrap: anywhere;
+    }
+
+    .cell-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .cell-value {
+      margin-top: 7px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .cell.match {
+      color: var(--green);
+      background: rgba(22, 128, 82, 0.12);
+      border-color: rgba(22, 128, 82, 0.28);
+    }
+
+    .cell.near {
+      color: var(--warn);
+      background: rgba(183, 121, 31, 0.13);
+      border-color: rgba(183, 121, 31, 0.26);
+    }
+
+    .cell.miss {
+      color: var(--red);
+      background: rgba(180, 35, 44, 0.12);
+      border-color: rgba(180, 35, 44, 0.26);
+    }
+
+    .country-stage {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .country-player {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface-strong);
+    }
+
+    .country-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .answer-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      min-height: 52px;
+    }
+
+    .answer-btn.correct {
+      color: var(--green);
+      background: rgba(22, 128, 82, 0.13);
+      border-color: rgba(22, 128, 82, 0.3);
+    }
+
+    .answer-btn.wrong {
+      color: var(--red);
+      background: rgba(180, 35, 44, 0.13);
+      border-color: rgba(180, 35, 44, 0.3);
+    }
+
+    .tf-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .tf-item {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-strong);
+    }
+
+    .tf-question {
+      margin: 0 0 12px;
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .table-wrap {
+      margin-top: 20px;
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    footer {
+      padding: 22px 8px 0;
+      text-align: center;
+    }
+
+    @media (max-width: 1020px) {
+      .quiz-picker-grid,
+      .daily-stage,
+      .country-stage {
+        grid-template-columns: 1fr;
+      }
+
+      .guess-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        border-radius: 20px;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .hero h1 {
+        font-size: 2.35rem;
+      }
+
+      .country-options,
+      .guess-form,
+      .guess-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-ball" aria-hidden="true"></span>
+        <span>Basketball NBA</span>
+      </a>
+
+      <nav class="nav">
+        <a href="index.html" data-i18n="navHome">Accueil</a>
+        <a href="quiz.html" class="active" data-i18n="navQuiz">Quiz</a>
+      </nav>
+
+      <div class="toolbar">
+        <button class="theme-btn" id="themeToggle">Mode sombre</button>
+        <div class="lang-switch" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1 data-i18n="heroTitle">Quiz NBA</h1>
+        <p data-i18n="heroText">Choisis un quiz NBA, lance une partie, puis utilise les indices de la base joueurs.</p>
+      </section>
+
+      <section id="quizPicker" class="quiz-picker-grid">
+        <article class="quiz-card">
+          <div>
+            <span class="tag">Daily</span>
+            <h2 data-i18n="dailyTitle">Devine le joueur</h2>
+            <p data-i18n="dailyText">Un joueur mystère par jour, avec des indices après chaque tentative.</p>
+          </div>
+          <button class="mode-btn" id="startDailyButton" data-i18n="startQuiz">Commencer</button>
+        </article>
+
+        <article class="quiz-card">
+          <div>
+            <span class="tag">NBA</span>
+            <h2 data-i18n="countryTitle">Pays du joueur</h2>
+            <p data-i18n="countryText">Regarde le joueur affiché et trouve son pays.</p>
+          </div>
+          <button class="mode-btn" id="startCountryButton" data-i18n="startQuiz">Commencer</button>
+        </article>
+
+        <article class="quiz-card">
+          <div>
+            <span class="tag">Quiz</span>
+            <h2 data-i18n="tfTitle">Vrai ou Faux NBA</h2>
+            <p data-i18n="tfText">Quelques questions simples sur la NBA.</p>
+          </div>
+          <button class="mode-btn" id="startTfButton" data-i18n="startQuiz">Commencer</button>
+        </article>
+      </section>
+
+      <section class="panel" id="dailyPanel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="dailyPanelTitle">Daily Devine le joueur</h2>
+            <p data-i18n="dailyPanelText">Choisis une difficulté. Le joueur mystère change selon la date.</p>
+          </div>
+          <div class="actions">
+            <button class="secondary-btn" id="backDailyButton" data-i18n="back">Retour</button>
+          </div>
+        </div>
+
+        <div class="difficulty-tabs">
+          <button class="difficulty-btn active" data-difficulty="easy" data-i18n="easy">Facile</button>
+          <button class="difficulty-btn" data-difficulty="medium" data-i18n="medium">Moyen</button>
+          <button class="difficulty-btn" data-difficulty="hard" data-i18n="hard">Difficile</button>
+        </div>
+
+        <div class="daily-stage" style="margin-top: 18px;">
+          <aside class="mystery-card">
+            <div class="player-photo" id="mysteryPhoto">?</div>
+            <div class="mystery-name" id="mysteryLabel">Mystery Player</div>
+            <p id="dailyMeta"></p>
+          </aside>
+
+          <div>
+            <div class="guess-form">
+              <input id="guessInput" list="playersList" autocomplete="off" placeholder="Exemple : Stephen Curry" />
+              <button class="guess-btn" id="guessButton" data-i18n="validateGuess">Valider</button>
+            </div>
+            <datalist id="playersList"></datalist>
+            <div class="status" id="guessStatus"></div>
+            <div class="guesses" id="guessesContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="countryPanel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="countryPanelTitle">Pays du joueur</h2>
+            <p data-i18n="countryPanelText">Un joueur NBA apparaît. Choisis le bon pays.</p>
+          </div>
+          <div class="actions">
+            <button class="secondary-btn" id="nextCountryButton" data-i18n="nextPlayer">Joueur suivant</button>
+            <button class="secondary-btn" id="backCountryButton" data-i18n="back">Retour</button>
+          </div>
+        </div>
+
+        <div class="country-stage">
+          <div class="country-player">
+            <div class="player-photo" id="countryPhoto">PA</div>
+            <h2 id="countryPlayerName">Precious Achiuwa</h2>
+            <p id="countryPlayerTeam"></p>
+          </div>
+          <div>
+            <div class="country-options" id="countryOptions"></div>
+            <div class="status" id="countryStatus"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="tfPanel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="tfPanelTitle">Vrai ou Faux NBA</h2>
+            <p data-i18n="tfPanelText">Réponds directement dans la page.</p>
+          </div>
+          <button class="secondary-btn" id="backTfButton" data-i18n="back">Retour</button>
+        </div>
+        <div class="tf-list" id="tfList"></div>
+      </section>
+
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="tablePlayer">Joueur</th>
+              <th data-i18n="tableTeam">Équipe</th>
+              <th data-i18n="tableNumber">Numéro</th>
+              <th data-i18n="tablePosition">Poste</th>
+              <th data-i18n="tableHeight">Taille</th>
+              <th data-i18n="tableWeight">Poids</th>
+              <th data-i18n="tableLastAttended">Formation</th>
+              <th data-i18n="tableCountry">Pays</th>
+            </tr>
+          </thead>
+          <tbody id="playersTable"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer data-i18n="footerText">Base NBA créée avec les joueurs fournis.</footer>
+  </div>
+
+  <script>
+    const translations = {
+      fr: {
+        navHome: "Accueil",
+        navQuiz: "Quiz",
+        heroTitle: "Quiz NBA",
+        heroText: "Choisis un quiz NBA, lance une partie, puis utilise les indices de la base joueurs.",
+        dailyTitle: "Devine le joueur",
+        dailyText: "Un joueur mystère par jour, avec des indices après chaque tentative.",
+        countryTitle: "Pays du joueur",
+        countryText: "Regarde le joueur affiché et trouve son pays.",
+        tfTitle: "Vrai ou Faux NBA",
+        tfText: "Quelques questions simples sur la NBA.",
+        startQuiz: "Commencer",
+        dailyPanelTitle: "Daily Devine le joueur",
+        dailyPanelText: "Choisis une difficulté. Le joueur mystère change selon la date.",
+        countryPanelTitle: "Pays du joueur",
+        countryPanelText: "Un joueur NBA apparaît. Choisis le bon pays.",
+        tfPanelTitle: "Vrai ou Faux NBA",
+        tfPanelText: "Réponds directement dans la page.",
+        back: "Retour",
+        easy: "Facile",
+        medium: "Moyen",
+        hard: "Difficile",
+        validateGuess: "Valider",
+        nextPlayer: "Joueur suivant",
+        footerText: "Base NBA créée avec les joueurs fournis.",
+        tablePlayer: "Joueur",
+        tableTeam: "Équipe",
+        tableNumber: "Numéro",
+        tablePosition: "Poste",
+        tableHeight: "Taille",
+        tableWeight: "Poids",
+        tableLastAttended: "Formation",
+        tableCountry: "Pays",
+        mystery: "Joueur mystère",
+        dailyInfo: "Niveau :",
+        guessPrompt: "Entre un joueur de la base pour commencer.",
+        guessNeedName: "Entre un nom avant de valider.",
+        guessUnknown: "Ce joueur n'est pas dans la base actuelle.",
+        guessDuplicate: "Tu as déjà tenté ce joueur.",
+        guessWin: "Bravo, tu as trouvé le joueur du jour :",
+        guessMiss: "Pas encore. Les flèches indiquent plus haut ou plus bas.",
+        fieldCountry: "Pays",
+        fieldTeam: "Équipe",
+        fieldConference: "Conf.",
+        fieldNumber: "Numéro",
+        fieldPosition: "Poste",
+        fieldHeight: "Taille",
+        fieldWeight: "Poids",
+        fieldLastAttended: "Formation",
+        freeAgent: "Sans équipe",
+        noNumber: "Aucun",
+        east: "Est",
+        west: "Ouest",
+        none: "Aucune",
+        countryGood: "Bonne réponse.",
+        countryBad: "Mauvaise réponse.",
+        answerTrue: "Vrai",
+        answerFalse: "Faux",
+        correct: "Bonne réponse.",
+        wrong: "Mauvaise réponse.",
+        lightMode: "Mode clair",
+        darkMode: "Mode sombre"
+      },
+      en: {
+        navHome: "Home",
+        navQuiz: "Quiz",
+        heroTitle: "NBA Quiz",
+        heroText: "Choose an NBA quiz, start a round, then use clues from the player database.",
+        dailyTitle: "Guess the player",
+        dailyText: "One mystery player per day, with clues after each guess.",
+        countryTitle: "Player country",
+        countryText: "Look at the displayed player and find his country.",
+        tfTitle: "NBA True or False",
+        tfText: "A few simple NBA questions.",
+        startQuiz: "Start",
+        dailyPanelTitle: "Daily Guess the player",
+        dailyPanelText: "Choose a difficulty. The mystery player changes with the date.",
+        countryPanelTitle: "Player country",
+        countryPanelText: "An NBA player appears. Choose the correct country.",
+        tfPanelTitle: "NBA True or False",
+        tfPanelText: "Answer directly on the page.",
+        back: "Back",
+        easy: "Easy",
+        medium: "Medium",
+        hard: "Hard",
+        validateGuess: "Submit",
+        nextPlayer: "Next player",
+        footerText: "NBA database created from the players you provided.",
+        tablePlayer: "Player",
+        tableTeam: "Team",
+        tableNumber: "Number",
+        tablePosition: "Position",
+        tableHeight: "Height",
+        tableWeight: "Weight",
+        tableLastAttended: "Last attended",
+        tableCountry: "Country",
+        mystery: "Mystery player",
+        dailyInfo: "Level:",
+        guessPrompt: "Enter a player from the database to begin.",
+        guessNeedName: "Enter a name before submitting.",
+        guessUnknown: "This player is not in the current database.",
+        guessDuplicate: "You already tried this player.",
+        guessWin: "Great job, you found today's player:",
+        guessMiss: "Not yet. Arrows mean higher or lower.",
+        fieldCountry: "Country",
+        fieldTeam: "Team",
+        fieldConference: "Conf.",
+        fieldNumber: "Number",
+        fieldPosition: "Position",
+        fieldHeight: "Height",
+        fieldWeight: "Weight",
+        fieldLastAttended: "Last attended",
+        freeAgent: "Free agent",
+        noNumber: "None",
+        east: "East",
+        west: "West",
+        none: "None",
+        countryGood: "Correct answer.",
+        countryBad: "Wrong answer.",
+        answerTrue: "True",
+        answerFalse: "False",
+        correct: "Correct answer.",
+        wrong: "Wrong answer.",
+        lightMode: "Light mode",
+        darkMode: "Dark mode"
+      }
+    };
+
+    const teamNames = {
+      ATL: "Atlanta Hawks",
+      BKN: "Brooklyn Nets",
+      BOS: "Boston Celtics",
+      CHA: "Charlotte Hornets",
+      CHI: "Chicago Bulls",
+      CLE: "Cleveland Cavaliers",
+      DAL: "Dallas Mavericks",
+      DEN: "Denver Nuggets",
+      DET: "Detroit Pistons",
+      GSW: "Golden State Warriors",
+      HOU: "Houston Rockets",
+      IND: "Indiana Pacers",
+      LAC: "LA Clippers",
+      LAL: "Los Angeles Lakers",
+      MEM: "Memphis Grizzlies",
+      MIA: "Miami Heat",
+      MIL: "Milwaukee Bucks",
+      MIN: "Minnesota Timberwolves",
+      NOP: "New Orleans Pelicans",
+      NYK: "New York Knicks",
+      OKC: "Oklahoma City Thunder",
+      ORL: "Orlando Magic",
+      PHI: "Philadelphia 76ers",
+      PHX: "Phoenix Suns",
+      POR: "Portland Trail Blazers",
+      SAC: "Sacramento Kings",
+      SAS: "San Antonio Spurs",
+      TOR: "Toronto Raptors",
+      UTA: "Utah Jazz",
+      WAS: "Washington Wizards"
+    };
+
+    const teamConference = {
+      ATL: "east", BKN: "east", BOS: "east", CHA: "east", CHI: "east", CLE: "east", DET: "east", IND: "east", MIA: "east", MIL: "east", NYK: "east", ORL: "east", PHI: "east", TOR: "east", WAS: "east",
+      DAL: "west", DEN: "west", GSW: "west", HOU: "west", LAC: "west", LAL: "west", MEM: "west", MIN: "west", NOP: "west", OKC: "west", PHX: "west", POR: "west", SAC: "west", SAS: "west", UTA: "west"
+    };
+
+    function nbaPlayer(name, team, number, position, height, weight, lastAttended, country, difficulty) {
+      return { name, team, number, position, height, weight, lastAttended, country, difficulty };
+    }
+
+    const players = [
+      nbaPlayer("Precious Achiuwa", "SAC", "9", "F", "6-8", "243 lbs", "Memphis", "Nigeria", "medium"),
+      nbaPlayer("Steven Adams", "HOU", "12", "C", "6-11", "265 lbs", "Pittsburgh", "New Zealand", "easy"),
+      nbaPlayer("Bam Adebayo", "MIA", "13", "C-F", "6-9", "255 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Ochai Agbaji", "BKN", "30", "G", "6-5", "215 lbs", "Kansas", "USA", "medium"),
+      nbaPlayer("Santi Aldama", "MEM", "7", "F-C", "7-0", "215 lbs", "Loyola-Maryland", "Spain", "medium"),
+      nbaPlayer("Trey Alexander", "NOP", "23", "G", "6-5", "185 lbs", "Creighton", "USA", "hard"),
+      nbaPlayer("Nickeil Alexander-Walker", "ATL", "7", "G", "6-5", "205 lbs", "Virginia Tech", "Canada", "medium"),
+      nbaPlayer("Grayson Allen", "PHX", "8", "G", "6-3", "198 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Jarrett Allen", "CLE", "31", "C", "6-9", "243 lbs", "Texas", "USA", "easy"),
+      nbaPlayer("Jose Alvarado", "NYK", "5", "G", "6-0", "179 lbs", "Georgia Tech", "USA", "medium"),
+      nbaPlayer("Kyle Anderson", "MIN", "12", "F-G", "6-8", "230 lbs", "UCLA", "USA", "medium"),
+      nbaPlayer("Alex Antetokounmpo", "MIL", "29", "F", "6-8", "214 lbs", "", "Greece", "hard"),
+      nbaPlayer("Giannis Antetokounmpo", "MIL", "34", "F", "6-11", "243 lbs", "Filathlitikos", "Greece", "easy"),
+      nbaPlayer("Thanasis Antetokounmpo", "MIL", "43", "F", "6-7", "219 lbs", "Panathinaikos", "Greece", "medium"),
+      nbaPlayer("Cole Anthony", "", "", "G", "6-2", "185 lbs", "North Carolina", "USA", "medium"),
+      nbaPlayer("OG Anunoby", "NYK", "8", "F-G", "6-7", "240 lbs", "Indiana", "United Kingdom", "easy"),
+      nbaPlayer("Deni Avdija", "POR", "8", "F", "6-8", "228 lbs", "Maccabi Tel Aviv", "Israel", "easy"),
+      nbaPlayer("Deandre Ayton", "LAL", "5", "C", "7-0", "252 lbs", "Arizona", "Bahamas", "easy"),
+      nbaPlayer("Marvin Bagley III", "DAL", "35", "F", "6-10", "235 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Ace Bailey", "UTA", "19", "F", "6-9", "200 lbs", "Rutgers", "USA", "medium"),
+      nbaPlayer("Adama Bal", "", "", "G", "6-7", "190 lbs", "Santa Clara", "France", "hard"),
+      nbaPlayer("Patrick Baldwin Jr.", "SAC", "23", "F", "7-0", "220 lbs", "Wisconsin-Milwaukee", "USA", "hard"),
+      nbaPlayer("LaMelo Ball", "CHA", "1", "G", "6-7", "180 lbs", "Illawarra", "USA", "easy"),
+      nbaPlayer("Lonzo Ball", "", "", "G", "6-5", "190 lbs", "UCLA", "USA", "medium"),
+      nbaPlayer("Mo Bamba", "", "", "C", "7-0", "231 lbs", "Texas", "USA", "medium"),
+      nbaPlayer("Paolo Banchero", "ORL", "5", "F", "6-10", "250 lbs", "Duke", "USA", "easy"),
+      nbaPlayer("Desmond Bane", "ORL", "3", "G", "6-6", "215 lbs", "TCU", "USA", "easy"),
+      nbaPlayer("Dalano Banton", "BOS", "45", "F", "6-8", "203 lbs", "Nebraska", "Canada", "medium"),
+      nbaPlayer("Dominick Barlow", "PHI", "25", "F", "6-9", "224 lbs", "Overtime Elite", "USA", "hard"),
+      nbaPlayer("Harrison Barnes", "SAS", "40", "F", "6-7", "225 lbs", "North Carolina", "USA", "medium"),
+      nbaPlayer("Scottie Barnes", "TOR", "4", "F-G", "6-8", "237 lbs", "Florida State", "USA", "easy"),
+      nbaPlayer("Brooks Barnhizer", "OKC", "23", "G", "6-5", "230 lbs", "Northwestern", "USA", "hard"),
+      nbaPlayer("RJ Barrett", "TOR", "9", "F-G", "6-6", "214 lbs", "Duke", "Canada", "easy"),
+      nbaPlayer("Charles Bassey", "GSW", "28", "C-F", "6-10", "230 lbs", "Western Kentucky", "Nigeria", "medium"),
+      nbaPlayer("Jamison Battle", "TOR", "77", "F", "6-7", "220 lbs", "Ohio State", "USA", "hard"),
+      nbaPlayer("Nicolas Batum", "LAC", "33", "G-F", "6-7", "230 lbs", "Le Mans", "France", "easy"),
+      nbaPlayer("Bradley Beal", "LAC", "0", "G", "6-4", "207 lbs", "Florida", "USA", "easy"),
+      nbaPlayer("MarJon Beauchamp", "PHI", "16", "F", "6-7", "199 lbs", "NBA G League Ignite", "USA", "medium"),
+      nbaPlayer("Joan Beringer", "MIN", "19", "F", "6-11", "230 lbs", "-", "France", "hard"),
+      nbaPlayer("Saddiq Bey", "NOP", "41", "G-F", "6-8", "215 lbs", "Villanova", "USA", "medium"),
+      nbaPlayer("Goga Bitadze", "ORL", "35", "C-F", "6-11", "250 lbs", "Mega Basket", "Georgia", "medium"),
+      nbaPlayer("Bismack Biyombo", "SAS", "18", "C", "6-8", "255 lbs", "Baloncesto Fuenlabrada", "DRC", "medium"),
+      nbaPlayer("Anthony Black", "ORL", "0", "G", "6-7", "200 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("Leaky Black", "WAS", "12", "F", "6-6", "209 lbs", "North Carolina", "USA", "hard"),
+      nbaPlayer("Buddy Boeheim", "", "", "F", "6-5", "205 lbs", "Syracuse", "USA", "hard"),
+      nbaPlayer("Bogdan Bogdanović", "LAC", "7", "G", "6-5", "225 lbs", "Fenerbahce", "Serbia", "easy"),
+      nbaPlayer("Adem Bona", "PHI", "30", "F", "6-10", "235 lbs", "UCLA", "Nigeria", "medium"),
+      nbaPlayer("Devin Booker", "PHX", "1", "G", "6-5", "206 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Chris Boucher", "", "", "F", "6-8", "200 lbs", "Oregon", "Saint Lucia", "medium"),
+      nbaPlayer("Jamaree Bouyea", "PHX", "17", "G", "6-2", "180 lbs", "San Francisco", "USA", "hard"),
+      nbaPlayer("Tony Bradley", "ATL", "13", "C-F", "6-10", "248 lbs", "North Carolina", "USA", "medium"),
+      nbaPlayer("Malaki Branham", "", "", "F", "6-4", "180 lbs", "Ohio State", "USA", "medium"),
+      nbaPlayer("Christian Braun", "DEN", "0", "G", "6-6", "220 lbs", "Kansas", "USA", "medium"),
+      nbaPlayer("Koby Brea", "PHX", "14", "G", "6-5", "215 lbs", "Kentucky", "USA", "hard"),
+      nbaPlayer("Mikal Bridges", "NYK", "25", "G-F", "6-6", "209 lbs", "Villanova", "USA", "easy"),
+      nbaPlayer("Miles Bridges", "CHA", "0", "F", "6-7", "225 lbs", "Michigan State", "USA", "easy"),
+      nbaPlayer("Dillon Brooks", "PHX", "3", "G-F", "6-7", "225 lbs", "Oregon", "Canada", "easy"),
+      nbaPlayer("Johni Broome", "PHI", "22", "F", "6-9", "244 lbs", "Auburn", "USA", "hard"),
+      nbaPlayer("Bruce Brown", "DEN", "11", "G-F", "6-4", "202 lbs", "Miami", "USA", "medium"),
+      nbaPlayer("Darius Brown", "", "", "G", "6-2", "192 lbs", "Utah State", "USA", "hard"),
+      nbaPlayer("Jaylen Brown", "BOS", "7", "G-F", "6-6", "223 lbs", "California", "USA", "easy"),
+      nbaPlayer("Kobe Brown", "IND", "24", "F", "6-7", "250 lbs", "Missouri", "USA", "hard"),
+      nbaPlayer("Jalen Brunson", "NYK", "11", "G", "6-2", "190 lbs", "Villanova", "USA", "easy"),
+      nbaPlayer("Carter Bryant", "SAS", "11", "F", "6-6", "220 lbs", "Arizona", "USA", "hard"),
+      nbaPlayer("Thomas Bryant", "CLE", "3", "C-F", "6-9", "248 lbs", "Indiana", "USA", "medium"),
+      nbaPlayer("Kobe Bufkin", "", "", "G", "6-4", "195 lbs", "Michigan", "USA", "hard"),
+      nbaPlayer("Tyler Burton", "", "", "F", "6-7", "215 lbs", "Richmond", "USA", "hard"),
+      nbaPlayer("Jimmy Butler III", "GSW", "10", "F", "6-6", "230 lbs", "Marquette", "USA", "easy"),
+      nbaPlayer("Matas Buzelis", "CHI", "14", "F", "6-8", "196 lbs", "NBA G League Ignite", "USA", "medium"),
+      nbaPlayer("Jamal Cain", "ORL", "8", "F", "6-7", "191 lbs", "Oakland", "USA", "hard"),
+      nbaPlayer("Kentavious Caldwell-Pope", "MEM", "3", "G", "6-5", "204 lbs", "Georgia", "USA", "medium"),
+      nbaPlayer("Toumani Camara", "POR", "33", "F", "6-7", "230 lbs", "Dayton", "Belgium", "medium"),
+      nbaPlayer("Clint Capela", "HOU", "30", "C", "6-10", "256 lbs", "Elan Chalon", "Switzerland", "easy"),
+      nbaPlayer("Dylan Cardwell", "SAC", "32", "C", "6-10", "255 lbs", "Auburn", "USA", "hard"),
+      nbaPlayer("Branden Carlson", "OKC", "15", "C", "7-0", "220 lbs", "Utah", "USA", "hard"),
+      nbaPlayer("Bub Carrington", "WAS", "7", "G", "6-4", "190 lbs", "Pittsburgh", "USA", "medium"),
+      nbaPlayer("Devin Carter", "SAC", "22", "G", "6-2", "195 lbs", "Providence", "USA", "medium"),
+      nbaPlayer("Jevon Carter", "ORL", "2", "G", "6-0", "190 lbs", "West Virginia", "USA", "medium"),
+      nbaPlayer("Wendell Carter Jr.", "ORL", "34", "C-F", "6-10", "270 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Alex Caruso", "OKC", "9", "G", "6-5", "186 lbs", "Texas A&M", "USA", "easy"),
+      nbaPlayer("Stephon Castle", "SAS", "5", "G", "6-6", "215 lbs", "Connecticut", "USA", "medium"),
+      nbaPlayer("Colin Castleton", "ORL", "14", "C", "6-10", "250 lbs", "Florida", "USA", "hard"),
+      nbaPlayer("Julian Champagnie", "SAS", "30", "F", "6-7", "217 lbs", "St. John's", "USA", "medium"),
+      nbaPlayer("Justin Champagnie", "WAS", "9", "G-F", "6-6", "206 lbs", "Pittsburgh", "USA", "hard"),
+      nbaPlayer("Kennedy Chandler", "", "", "G", "6-0", "170 lbs", "Tennessee", "USA", "hard"),
+      nbaPlayer("Cam Christie", "LAC", "12", "G", "6-5", "190 lbs", "Minnesota", "USA", "hard"),
+      nbaPlayer("Max Christie", "DAL", "00", "G", "6-5", "190 lbs", "Michigan State", "USA", "medium"),
+      nbaPlayer("Moussa Cisse", "DAL", "30", "C", "6-11", "220 lbs", "Memphis", "Guinea", "hard"),
+      nbaPlayer("Sidy Cissoko", "POR", "91", "G", "6-6", "220 lbs", "NBA G League Ignite", "France", "hard"),
+      nbaPlayer("Jaylen Clark", "MIN", "22", "G", "6-5", "205 lbs", "UCLA", "USA", "hard"),
+      nbaPlayer("Brandon Clarke", "MEM", "15", "F", "6-8", "215 lbs", "Gonzaga", "Canada", "medium"),
+      nbaPlayer("Jordan Clarkson", "NYK", "00", "G", "6-5", "194 lbs", "Missouri", "USA", "medium"),
+      nbaPlayer("Nic Claxton", "BKN", "33", "C", "6-11", "215 lbs", "Georgia", "USA", "medium"),
+      nbaPlayer("Walter Clayton Jr.", "MEM", "4", "G", "6-4", "195 lbs", "Florida", "USA", "hard"),
+      nbaPlayer("Nique Clifford", "SAC", "5", "G", "6-5", "175 lbs", "Colorado State", "USA", "hard"),
+      nbaPlayer("Donovan Clingan", "POR", "23", "C", "7-2", "280 lbs", "Connecticut", "USA", "medium"),
+      nbaPlayer("Noah Clowney", "BKN", "21", "F-C", "6-10", "210 lbs", "Alabama", "USA", "medium"),
+      nbaPlayer("Amir Coffey", "PHX", "2", "G-F", "6-7", "210 lbs", "Minnesota", "USA", "hard"),
+      nbaPlayer("Isaiah Collier", "UTA", "8", "G", "6-4", "210 lbs", "Southern California", "USA", "medium"),
+      nbaPlayer("John Collins", "LAC", "20", "F-C", "6-9", "226 lbs", "Wake Forest", "USA", "medium"),
+      nbaPlayer("Zach Collins", "CHI", "12", "F-C", "6-9", "240 lbs", "Gonzaga", "USA", "medium"),
+      nbaPlayer("Mike Conley", "MIN", "10", "G", "6-1", "175 lbs", "Ohio State", "USA", "easy"),
+      nbaPlayer("Pat Connaughton", "CHA", "21", "G", "6-5", "209 lbs", "Notre Dame", "USA", "medium"),
+      nbaPlayer("Javonte Cooke", "", "", "G", "6-6", "185 lbs", "Winston-Salem", "USA", "hard"),
+      nbaPlayer("Sharife Cooper", "WAS", "13", "G", "6-0", "176 lbs", "Auburn", "USA", "hard"),
+      nbaPlayer("Bilal Coulibaly", "WAS", "0", "G", "6-7", "195 lbs", "Metropolitans 92", "France", "medium"),
+      nbaPlayer("Cedric Coward", "MEM", "23", "G", "6-5", "206 lbs", "Washington State", "USA", "hard"),
+      nbaPlayer("Isaiah Crawford", "HOU", "27", "F", "6-6", "220 lbs", "Louisiana Tech", "USA", "hard"),
+      nbaPlayer("LJ Cryer", "GSW", "18", "G", "6-0", "", "Houston", "USA", "hard"),
+      nbaPlayer("Cade Cunningham", "DET", "2", "G", "6-6", "220 lbs", "Oklahoma State", "USA", "easy"),
+      nbaPlayer("Seth Curry", "GSW", "31", "G", "6-1", "185 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Stephen Curry", "GSW", "30", "G", "6-2", "185 lbs", "Davidson", "USA", "easy"),
+      nbaPlayer("Tristan da Silva", "ORL", "23", "F", "6-8", "217 lbs", "Colorado", "Germany", "medium"),
+      nbaPlayer("Pacôme Dadiet", "NYK", "4", "F", "6-9", "210 lbs", "Ratiopharm Ulm", "France", "hard"),
+      nbaPlayer("Dyson Daniels", "ATL", "5", "G", "6-7", "199 lbs", "NBA G League Ignite", "Australia", "medium"),
+      nbaPlayer("N'Faly Dante", "", "", "C", "6-11", "230 lbs", "Oregon", "Mali", "hard"),
+      nbaPlayer("Anthony Davis", "WAS", "23", "F-C", "6-10", "253 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("JD Davison", "HOU", "4", "G", "6-1", "195 lbs", "Alabama", "USA", "hard"),
+      nbaPlayer("Egor Dëmin", "BKN", "8", "G", "6-8", "200 lbs", "Brigham Young", "Russia", "hard"),
+      nbaPlayer("RayJ Dennis", "ATL", "00", "G", "6-1", "180 lbs", "Baylor", "USA", "hard"),
+      nbaPlayer("DeMar DeRozan", "SAC", "10", "G-F", "6-6", "220 lbs", "Southern California", "USA", "easy"),
+      nbaPlayer("Moussa Diabaté", "CHA", "14", "F", "6-10", "210 lbs", "Michigan", "France", "medium"),
+      nbaPlayer("Mohamed Diawara", "NYK", "51", "F", "6-9", "225 lbs", "-", "France", "hard"),
+      nbaPlayer("Gradey Dick", "TOR", "1", "G-F", "6-7", "200 lbs", "Kansas", "USA", "medium"),
+      nbaPlayer("Hunter Dickinson", "NOP", "4", "C", "7-1", "255 lbs", "Kansas", "USA", "hard"),
+      nbaPlayer("Ousmane Dieng", "MIL", "21", "F", "6-9", "185 lbs", "New Zealand Breakers", "France", "medium"),
+      nbaPlayer("Rob Dillingham", "CHI", "7", "G", "6-2", "175 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Donte DiVincenzo", "MIN", "0", "G", "6-4", "203 lbs", "Villanova", "USA", "medium"),
+      nbaPlayer("Luka Dončić", "LAL", "77", "F-G", "6-8", "230 lbs", "Real Madrid", "Slovenia", "easy"),
+      nbaPlayer("Luguentz Dort", "OKC", "5", "G", "6-4", "220 lbs", "Arizona State", "Canada", "medium"),
+      nbaPlayer("Ayo Dosunmu", "MIN", "13", "G", "6-4", "201 lbs", "Illinois", "USA", "medium"),
+      nbaPlayer("Andre Drummond", "PHI", "1", "C", "6-11", "279 lbs", "Connecticut", "USA", "easy"),
+      nbaPlayer("Kris Dunn", "LAC", "8", "G", "6-3", "205 lbs", "Providence", "USA", "medium"),
+      nbaPlayer("Ryan Dunn", "PHX", "0", "F", "6-7", "216 lbs", "Virginia", "USA", "hard"),
+      nbaPlayer("Kevin Durant", "HOU", "7", "F", "6-11", "240 lbs", "Texas", "USA", "easy"),
+      nbaPlayer("Jalen Duren", "DET", "0", "C", "6-10", "250 lbs", "Memphis", "USA", "medium"),
+      nbaPlayer("Tari Eason", "HOU", "17", "F", "6-8", "215 lbs", "Louisiana State", "USA", "medium"),
+      nbaPlayer("Zach Edey", "MEM", "14", "C", "7-3", "305 lbs", "Purdue", "Canada", "medium"),
+      nbaPlayer("VJ Edgecombe", "PHI", "77", "G", "6-4", "190 lbs", "Baylor", "USA", "medium"),
+      nbaPlayer("Anthony Edwards", "MIN", "5", "G", "6-4", "225 lbs", "Georgia", "USA", "easy"),
+      nbaPlayer("Justin Edwards", "PHI", "11", "F", "6-7", "217 lbs", "Kentucky", "USA", "hard"),
+      nbaPlayer("Keon Ellis", "CLE", "14", "G", "6-4", "175 lbs", "Alabama", "USA", "medium"),
+      nbaPlayer("Joel Embiid", "PHI", "21", "C-F", "7-0", "270 lbs", "Kansas", "Cameroon", "easy"),
+      nbaPlayer("Tristan Enaruna", "CLE", "21", "F", "6-7", "220 lbs", "Cleveland State", "Netherlands", "hard"),
+      nbaPlayer("Noa Essengue", "CHI", "24", "F", "6-8", "194 lbs", "-", "France", "hard"),
+      nbaPlayer("Tyson Etienne", "BKN", "10", "G", "6-0", "200 lbs", "Wichita State", "USA", "hard"),
+      nbaPlayer("Drew Eubanks", "SAC", "19", "F-C", "6-10", "245 lbs", "Oregon State", "USA", "medium"),
+      nbaPlayer("Tosan Evbuomwan", "CHA", "20", "F", "6-8", "217 lbs", "Princeton", "United Kingdom", "hard"),
+      nbaPlayer("Jeremiah Fears", "NOP", "0", "G", "6-3", "190 lbs", "Oklahoma", "USA", "medium"),
+      nbaPlayer("Kyle Filipowski", "UTA", "22", "C", "6-11", "250 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Dorian Finney-Smith", "HOU", "2", "F", "6-7", "220 lbs", "Florida", "USA", "medium"),
+      nbaPlayer("Cooper Flagg", "DAL", "32", "F", "6-9", "205 lbs", "Duke", "USA", "easy"),
+      nbaPlayer("Rasheer Fleming", "PHX", "20", "F", "6-9", "240 lbs", "St. Joseph's (PA)", "USA", "hard"),
+      nbaPlayer("Trentyn Flowers", "", "", "F", "6-9", "185 lbs", "Adelaide", "USA", "hard"),
+      nbaPlayer("Simone Fontecchio", "MIA", "0", "F", "6-7", "209 lbs", "Baskonia", "Italy", "medium"),
+      nbaPlayer("De'Aaron Fox", "SAS", "4", "G", "6-3", "185 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Enrique Freeman", "MIN", "25", "F", "6-9", "220 lbs", "Akron", "USA", "hard"),
+      nbaPlayer("Markelle Fultz", "", "", "G", "6-4", "209 lbs", "Washington", "USA", "medium"),
+      nbaPlayer("Johnny Furphy", "IND", "12", "G", "6-8", "200 lbs", "Kansas", "Australia", "hard"),
+      nbaPlayer("Daniel Gafford", "DAL", "21", "F-C", "6-10", "265 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("Andersson Garcia", "", "", "F", "6-7", "220 lbs", "Texas A&M", "Dominican Republic", "hard"),
+      nbaPlayer("Myron Gardner", "MIA", "15", "F", "6-5", "220 lbs", "Arkansas-Little Rock", "USA", "hard"),
+      nbaPlayer("Darius Garland", "LAC", "10", "G", "6-1", "192 lbs", "Vanderbilt", "USA", "easy"),
+      nbaPlayer("Luka Garza", "BOS", "52", "C", "6-10", "243 lbs", "Iowa", "USA", "medium"),
+      nbaPlayer("Keyonte George", "UTA", "3", "G", "6-4", "185 lbs", "Baylor", "USA", "medium"),
+      nbaPlayer("Kyshawn George", "WAS", "18", "F", "6-8", "200 lbs", "Miami", "Switzerland", "hard"),
+      nbaPlayer("Paul George", "PHI", "8", "F", "6-8", "230 lbs", "Fresno State", "USA", "easy"),
+      nbaPlayer("Taj Gibson", "MEM", "67", "F", "6-9", "232 lbs", "Southern California", "USA", "medium"),
+      nbaPlayer("Josh Giddey", "CHI", "3", "G", "6-7", "214 lbs", "NBA Global Academy", "Australia", "easy"),
+      nbaPlayer("Keshon Gilbert", "ATL", "", "G", "6-4", "200 lbs", "Iowa State", "USA", "hard"),
+      nbaPlayer("Shai Gilgeous-Alexander", "OKC", "2", "G", "6-6", "195 lbs", "Kentucky", "Canada", "easy"),
+      nbaPlayer("Anthony Gill", "WAS", "16", "F", "6-7", "230 lbs", "Virginia", "USA", "medium"),
+      nbaPlayer("Collin Gillespie", "PHX", "12", "G", "6-1", "195 lbs", "Villanova", "USA", "hard"),
+      nbaPlayer("Rudy Gobert", "MIN", "27", "C", "7-1", "258 lbs", "Cholet", "France", "easy"),
+      nbaPlayer("Vladislav Goldin", "MIA", "50", "C", "7-0", "250 lbs", "Michigan", "Russia", "hard"),
+      nbaPlayer("Hugo González", "BOS", "28", "G", "6-6", "200 lbs", "Real Madrid", "Spain", "hard"),
+      nbaPlayer("Jordan Goodwin", "PHX", "23", "G", "6-3", "215 lbs", "St. Louis", "USA", "medium"),
+      nbaPlayer("Aaron Gordon", "DEN", "32", "F", "6-8", "235 lbs", "Arizona", "USA", "easy"),
+      nbaPlayer("Eric Gordon", "", "", "G", "6-3", "215 lbs", "Indiana", "USA", "medium"),
+      nbaPlayer("Jerami Grant", "POR", "9", "F", "6-7", "213 lbs", "Syracuse", "USA", "medium"),
+      nbaPlayer("Hayden Gray", "UTA", "", "G", "6-4", "190 lbs", "California-San Diego", "USA", "hard"),
+      nbaPlayer("AJ Green", "MIL", "20", "G", "6-4", "190 lbs", "Northern Iowa", "USA", "medium"),
+      nbaPlayer("Draymond Green", "GSW", "23", "F", "6-6", "230 lbs", "Michigan State", "USA", "easy"),
+      nbaPlayer("Jalen Green", "PHX", "4", "G", "6-4", "186 lbs", "NBA G League Ignite", "USA", "easy"),
+      nbaPlayer("Javonte Green", "DET", "31", "G", "6-5", "205 lbs", "Radford", "USA", "medium"),
+      nbaPlayer("Jeff Green", "HOU", "32", "F", "6-8", "235 lbs", "Georgetown", "USA", "medium"),
+      nbaPlayer("Josh Green", "CHA", "10", "G", "6-6", "200 lbs", "Arizona", "Australia", "medium"),
+      nbaPlayer("Quentin Grimes", "PHI", "5", "G", "6-5", "207 lbs", "Houston", "USA", "medium"),
+      nbaPlayer("Mouhamadou Gueye", "CHI", "16", "F", "6-9", "210 lbs", "Pittsburgh", "USA", "hard"),
+      nbaPlayer("Mouhamed Gueye", "ATL", "18", "F", "6-11", "210 lbs", "Washington State", "Senegal", "hard"),
+      nbaPlayer("Rui Hachimura", "LAL", "28", "F", "6-8", "230 lbs", "Gonzaga", "Japan", "easy"),
+      nbaPlayer("Tyrese Haliburton", "IND", "0", "G", "6-5", "185 lbs", "Iowa State", "USA", "easy"),
+      nbaPlayer("PJ Hall", "CHA", "16", "C", "6-8", "245 lbs", "Clemson", "USA", "hard"),
+      nbaPlayer("Tim Hardaway Jr.", "DEN", "10", "G-F", "6-5", "205 lbs", "Michigan", "USA", "medium"),
+      nbaPlayer("James Harden", "CLE", "1", "G", "6-5", "220 lbs", "Arizona State", "USA", "easy"),
+      nbaPlayer("Jaden Hardy", "WAS", "8", "G", "6-3", "198 lbs", "NBA G League Ignite", "USA", "medium"),
+      nbaPlayer("Elijah Harkless", "UTA", "16", "G", "6-3", "195 lbs", "UNLV", "USA", "hard"),
+      nbaPlayer("Dylan Harper", "SAS", "2", "G", "6-5", "215 lbs", "Rutgers", "USA", "medium"),
+      nbaPlayer("Ron Harper Jr.", "BOS", "13", "G-F", "6-5", "233 lbs", "Rutgers", "USA", "hard"),
+      nbaPlayer("Gary Harris", "MIL", "11", "G", "6-4", "210 lbs", "Michigan State", "USA", "medium"),
+      nbaPlayer("Tobias Harris", "DET", "12", "F", "6-8", "226 lbs", "Tennessee", "USA", "easy"),
+      nbaPlayer("Josh Hart", "NYK", "3", "G", "6-5", "215 lbs", "Villanova", "USA", "easy"),
+      nbaPlayer("Isaiah Hartenstein", "OKC", "55", "C-F", "7-0", "250 lbs", "Zalgiris", "Germany", "easy"),
+      nbaPlayer("Sam Hauser", "BOS", "30", "F", "6-7", "217 lbs", "Virginia", "USA", "medium"),
+      nbaPlayer("Jordan Hawkins", "NOP", "24", "G", "6-5", "190 lbs", "Connecticut", "USA", "medium"),
+      nbaPlayer("Jaxson Hayes", "LAL", "11", "C-F", "7-0", "220 lbs", "Texas", "USA", "medium"),
+      nbaPlayer("Killian Hayes", "SAC", "7", "G", "6-4", "195 lbs", "Ratiopharm Ulm", "France", "medium"),
+      nbaPlayer("Nigel Hayes-Davis", "", "", "F", "6-7", "254 lbs", "Wisconsin", "USA", "medium"),
+      nbaPlayer("Scoot Henderson", "POR", "00", "G", "6-3", "207 lbs", "NBA G League Ignite", "USA", "easy"),
+      nbaPlayer("Taylor Hendricks", "MEM", "22", "F", "6-9", "215 lbs", "Central Florida", "USA", "medium"),
+      nbaPlayer("Chucky Hepburn", "TOR", "24", "G", "6-0", "190 lbs", "Louisville", "USA", "hard"),
+      nbaPlayer("Tyler Herro", "MIA", "14", "G", "6-5", "195 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Buddy Hield", "ATL", "8", "G", "6-4", "220 lbs", "Oklahoma", "Bahamas", "easy"),
+      nbaPlayer("Haywood Highsmith", "PHX", "7", "F", "6-5", "220 lbs", "Wheeling Jesuit", "USA", "medium"),
+      nbaPlayer("Blake Hinson", "UTA", "2", "F", "6-8", "230 lbs", "Pittsburgh", "USA", "hard"),
+      nbaPlayer("Aaron Holiday", "HOU", "0", "G", "6-0", "185 lbs", "UCLA", "USA", "medium"),
+      nbaPlayer("Jrue Holiday", "POR", "5", "G", "6-4", "220 lbs", "UCLA", "USA", "easy"),
+      nbaPlayer("Ronald Holland II", "DET", "5", "F", "6-8", "206 lbs", "NBA G League Ignite", "USA", "medium"),
+      nbaPlayer("DaRon Holmes II", "DEN", "14", "F", "6-9", "225 lbs", "Dayton", "USA", "medium"),
+      nbaPlayer("Chet Holmgren", "OKC", "7", "C-F", "7-1", "208 lbs", "Gonzaga", "USA", "easy"),
+      nbaPlayer("Al Horford", "GSW", "20", "C-F", "6-8", "240 lbs", "Florida", "Dominican Republic", "easy"),
+      nbaPlayer("Caleb Houstan", "", "", "G", "6-8", "205 lbs", "Michigan", "Canada", "medium"),
+      nbaPlayer("Jett Howard", "ORL", "13", "G", "6-8", "215 lbs", "Michigan", "USA", "medium"),
+      nbaPlayer("Kevin Huerter", "DET", "27", "G-F", "6-6", "190 lbs", "Maryland", "USA", "medium"),
+      nbaPlayer("Jay Huff", "IND", "32", "C", "7-1", "240 lbs", "Virginia", "USA", "medium"),
+      nbaPlayer("Ariel Hukporti", "NYK", "55", "C", "7-0", "246 lbs", "Riesen Ludwigsburg", "Germany", "hard"),
+      nbaPlayer("De'Andre Hunter", "SAC", "15", "F-G", "6-7", "221 lbs", "Virginia", "USA", "medium"),
+      nbaPlayer("CJ Huntley", "PHX", "22", "F", "6-11", "230 lbs", "Appalachian State", "USA", "hard"),
+      nbaPlayer("Bones Hyland", "MIN", "8", "G", "6-2", "169 lbs", "Virginia Commonwealth", "USA", "medium"),
+      nbaPlayer("Oso Ighodaro", "PHX", "11", "F", "6-11", "235 lbs", "Marquette", "USA", "hard"),
+      nbaPlayer("Joe Ingles", "MIN", "7", "F-G", "6-8", "220 lbs", "Maccabi Tel Aviv", "Australia", "easy"),
+      nbaPlayer("Brandon Ingram", "TOR", "3", "F", "6-8", "190 lbs", "Duke", "USA", "easy"),
+      nbaPlayer("Harrison Ingram", "SAS", "55", "F", "6-5", "230 lbs", "North Carolina", "USA", "hard"),
+      nbaPlayer("Kyrie Irving", "DAL", "11", "G", "6-2", "195 lbs", "Duke", "Australia", "easy"),
+      nbaPlayer("Jonathan Isaac", "ORL", "1", "F", "6-10", "230 lbs", "Florida State", "USA", "medium"),
+      nbaPlayer("Jaden Ivey", "", "", "G", "6-3", "195 lbs", "Purdue", "USA", "medium"),
+      nbaPlayer("GG Jackson", "MEM", "45", "F", "6-9", "210 lbs", "South Carolina", "USA", "medium"),
+      nbaPlayer("Isaiah Jackson", "LAC", "23", "F", "6-8", "205 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Quenton Jackson", "IND", "29", "G", "6-4", "173 lbs", "Texas A&M", "USA", "hard"),
+      nbaPlayer("Andre Jackson Jr.", "MIL", "44", "G", "6-6", "209 lbs", "Connecticut", "USA", "medium"),
+      nbaPlayer("Jaren Jackson Jr.", "UTA", "20", "F-C", "6-10", "242 lbs", "Michigan State", "USA", "easy"),
+      nbaPlayer("Trayce Jackson-Davis", "TOR", "32", "F", "6-9", "245 lbs", "Indiana", "USA", "medium"),
+      nbaPlayer("Kasparas Jakučionis", "MIA", "25", "G", "6-5", "200 lbs", "Illinois-Urbana-Champaign", "Lithuania", "hard"),
+      nbaPlayer("Bronny James", "LAL", "9", "G", "6-2", "210 lbs", "Southern California", "USA", "easy"),
+      nbaPlayer("LeBron James", "LAL", "23", "F", "6-9", "250 lbs", "St. Vincent-St. Mary HS (OH)", "USA", "easy"),
+      nbaPlayer("Sion James", "CHA", "4", "G", "6-5", "220 lbs", "Duke", "USA", "hard"),
+      nbaPlayer("Jaime Jaquez Jr.", "MIA", "11", "G", "6-6", "225 lbs", "UCLA", "USA", "medium"),
+      nbaPlayer("DeJon Jarreau", "", "", "G", "6-5", "185 lbs", "Houston", "USA", "hard"),
+      nbaPlayer("DaQuan Jeffries", "", "", "G-F", "6-5", "222 lbs", "Tulsa", "USA", "hard"),
+      nbaPlayer("Trey Jemison III", "NYK", "50", "C", "6-10", "270 lbs", "Alabama-Birmingham", "USA", "hard"),
+      nbaPlayer("Daniss Jenkins", "DET", "24", "G", "6-4", "165 lbs", "St. John's", "USA", "hard"),
+      nbaPlayer("Ty Jerome", "MEM", "2", "G-F", "6-5", "195 lbs", "Virginia", "USA", "medium"),
+      nbaPlayer("Isaiah Joe", "OKC", "11", "G", "6-4", "165 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("AJ Johnson", "DAL", "8", "G", "6-5", "160 lbs", "Illawarra", "USA", "hard"),
+      nbaPlayer("Cameron Johnson", "DEN", "23", "F", "6-8", "210 lbs", "North Carolina", "USA", "easy"),
+      nbaPlayer("Chaney Johnson", "BKN", "31", "G-F", "6-7", "220 lbs", "Auburn", "USA", "hard"),
+      nbaPlayer("Jalen Johnson", "ATL", "1", "F", "6-8", "219 lbs", "Duke", "USA", "easy"),
+      nbaPlayer("Keldon Johnson", "SAS", "3", "F-G", "6-6", "220 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Keshad Johnson", "MIA", "16", "F", "6-6", "225 lbs", "Arizona", "USA", "hard"),
+      nbaPlayer("Tre Johnson", "WAS", "12", "G", "6-5", "190 lbs", "Texas", "USA", "medium"),
+      nbaPlayer("Nikola Jokić", "DEN", "15", "C", "6-11", "284 lbs", "Mega Basket", "Serbia", "easy"),
+      nbaPlayer("Colby Jones", "", "", "G", "6-6", "207 lbs", "Xavier", "USA", "hard"),
+      nbaPlayer("Curtis Jones", "DEN", "1", "G", "6-3", "195 lbs", "Iowa State", "USA", "hard"),
+      nbaPlayer("Dillon Jones", "NYK", "33", "F", "6-5", "235 lbs", "Weber State", "USA", "medium"),
+      nbaPlayer("Herbert Jones", "NOP", "2", "F", "6-7", "206 lbs", "Alabama", "USA", "medium"),
+      nbaPlayer("Isaac Jones", "DET", "3", "F", "6-8", "245 lbs", "Washington State", "USA", "hard"),
+      nbaPlayer("Kam Jones", "IND", "7", "G", "6-4", "200 lbs", "Marquette", "USA", "hard"),
+      nbaPlayer("Spencer Jones", "DEN", "21", "F", "6-7", "225 lbs", "Stanford", "USA", "hard"),
+      nbaPlayer("Tre Jones", "CHI", "30", "G", "6-1", "190 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Tyus Jones", "DEN", "5", "G", "6-0", "196 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("David Jones Garcia", "SAS", "25", "G", "6-4", "210 lbs", "Memphis", "Dominican Republic", "hard"),
+      nbaPlayer("Derrick Jones Jr.", "LAC", "5", "F", "6-6", "210 lbs", "UNLV", "USA", "medium"),
+      nbaPlayer("DeAndre Jordan", "NOP", "9", "C", "6-11", "265 lbs", "Texas A&M", "USA", "easy"),
+      nbaPlayer("Nikola Jović", "MIA", "5", "F", "6-10", "205 lbs", "Mega Basket", "Serbia", "medium"),
+      nbaPlayer("Johnny Juzang", "", "", "G", "6-7", "226 lbs", "UCLA", "USA", "hard"),
+      nbaPlayer("Ryan Kalkbrenner", "CHA", "11", "C", "7-1", "256 lbs", "Creighton", "USA", "hard"),
+      nbaPlayer("Yuki Kawamura", "CHI", "8", "G", "5-7", "159 lbs", "Yokohama B-Corsairs (Japan)", "Japan", "medium"),
+      nbaPlayer("Trevor Keels", "MIA", "3", "G", "6-3", "215 lbs", "Duke", "USA", "hard"),
+      nbaPlayer("Miles Kelly", "", "", "G", "6-4", "190 lbs", "Auburn", "USA", "hard"),
+      nbaPlayer("Luke Kennard", "LAL", "10", "G", "6-5", "206 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Jayson Kent", "POR", "", "F", "6-8", "215 lbs", "Texas", "USA", "hard"),
+      nbaPlayer("Walker Kessler", "UTA", "24", "C", "7-2", "245 lbs", "Auburn", "USA", "easy"),
+      nbaPlayer("Corey Kispert", "ATL", "24", "F", "6-6", "224 lbs", "Gonzaga", "USA", "medium"),
+      nbaPlayer("Maxi Kleber", "LAL", "14", "F", "6-10", "240 lbs", "Bayern Munich", "Germany", "medium"),
+      nbaPlayer("Bobi Klintman", "", "", "F", "6-9", "225 lbs", "Wake Forest", "Sweden", "hard"),
+      nbaPlayer("Dalton Knecht", "LAL", "4", "F", "6-6", "215 lbs", "Tennessee", "USA", "medium"),
+      nbaPlayer("Kon Knueppel", "CHA", "7", "G-F", "6-6", "215 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Tyler Kolek", "NYK", "13", "G", "6-2", "195 lbs", "Marquette", "USA", "medium"),
+      nbaPlayer("Christian Koloko", "ATL", "10", "C", "6-11", "225 lbs", "Arizona", "Cameroon", "medium"),
+      nbaPlayer("John Konchar", "UTA", "55", "G", "6-5", "210 lbs", "Indiana-Purdue Fort Wayne", "USA", "medium"),
+      nbaPlayer("Luke Kornet", "SAS", "7", "C-F", "7-1", "250 lbs", "Vanderbilt", "USA", "medium"),
+      nbaPlayer("Vít Krejčí", "POR", "27", "G", "6-8", "195 lbs", "Zaragoza", "Czech Republic", "medium"),
+      nbaPlayer("Jonathan Kuminga", "ATL", "0", "F", "6-7", "225 lbs", "NBA G League Ignite", "DRC", "easy"),
+      nbaPlayer("Kyle Kuzma", "MIL", "18", "F", "6-8", "221 lbs", "Utah", "USA", "easy"),
+      nbaPlayer("Skal Labissiere", "", "", "F-C", "6-10", "235 lbs", "Kentucky", "Haiti", "medium"),
+      nbaPlayer("Jock Landale", "ATL", "31", "C", "6-11", "255 lbs", "St. Mary's", "Australia", "medium"),
+      nbaPlayer("Chaz Lanier", "DET", "20", "G", "6-3", "206 lbs", "Tennessee", "USA", "hard"),
+      nbaPlayer("Jake LaRavia", "LAL", "12", "F", "6-7", "235 lbs", "Wake Forest", "USA", "medium"),
+      nbaPlayer("Pelle Larsson", "MIA", "9", "G", "6-5", "215 lbs", "Arizona", "Sweden", "medium"),
+      nbaPlayer("Zach LaVine", "SAC", "8", "G", "6-5", "200 lbs", "UCLA", "USA", "easy"),
+      nbaPlayer("A.J. Lawson", "TOR", "0", "G", "6-6", "179 lbs", "South Carolina", "Canada", "medium"),
+      nbaPlayer("Kawhi Leonard", "LAC", "2", "F", "6-6", "225 lbs", "San Diego State", "USA", "easy"),
+      nbaPlayer("Malevy Leons", "GSW", "33", "F", "6-9", "210 lbs", "Bradley", "Netherlands", "hard"),
+      nbaPlayer("Caris LeVert", "DET", "8", "G", "6-7", "205 lbs", "Michigan", "USA", "medium"),
+      nbaPlayer("E.J. Liddell", "BKN", "9", "F", "6-6", "240 lbs", "Ohio State", "USA", "hard"),
+      nbaPlayer("Damian Lillard", "POR", "0", "G", "6-2", "200 lbs", "Weber State", "USA", "easy"),
+      nbaPlayer("Dereck Lively II", "DAL", "2", "C", "7-1", "230 lbs", "Duke", "USA", "easy"),
+      nbaPlayer("Isaiah Livers", "PHX", "18", "F", "6-6", "232 lbs", "Michigan", "USA", "medium"),
+      nbaPlayer("Chris Livingston", "", "", "F", "6-6", "220 lbs", "Kentucky", "USA", "hard"),
+      nbaPlayer("Kevon Looney", "NOP", "55", "F", "6-9", "222 lbs", "UCLA", "USA", "medium"),
+      nbaPlayer("Brook Lopez", "LAC", "11", "C", "7-1", "282 lbs", "Stanford", "USA", "easy"),
+      nbaPlayer("Caleb Love", "POR", "2", "G", "6-3", "212 lbs", "Arizona", "USA", "medium"),
+      nbaPlayer("Kevin Love", "UTA", "42", "F-C", "6-10", "251 lbs", "UCLA", "USA", "easy"),
+      nbaPlayer("Lawson Lovering", "", "", "C", "7-0", "", "Utah", "USA", "hard"),
+      nbaPlayer("Kyle Lowry", "PHI", "7", "G", "6-0", "196 lbs", "Villanova", "USA", "easy"),
+      nbaPlayer("Khaman Maluach", "PHX", "10", "C", "7-1", "250 lbs", "Duke", "South Sudan", "medium"),
+      nbaPlayer("Sandro Mamukelashvili", "TOR", "54", "F-C", "6-9", "240 lbs", "Seton Hall", "Georgia", "medium"),
+      nbaPlayer("Terance Mann", "BKN", "14", "G-F", "6-6", "215 lbs", "Florida State", "USA", "medium"),
+      nbaPlayer("Tre Mann", "CHA", "23", "G", "6-4", "178 lbs", "Florida", "USA", "medium"),
+      nbaPlayer("Chris Mañon", "LAL", "30", "G", "6-4", "209 lbs", "Vanderbilt", "USA", "hard"),
+      nbaPlayer("Lauri Markkanen", "UTA", "23", "F-C", "7-1", "240 lbs", "Arizona", "Finland", "easy"),
+      nbaPlayer("Naji Marshall", "DAL", "13", "F", "6-6", "220 lbs", "Xavier", "USA", "medium"),
+      nbaPlayer("Alijah Martin", "TOR", "55", "G", "6-2", "210 lbs", "Florida", "USA", "hard"),
+      nbaPlayer("Caleb Martin", "DAL", "16", "F", "6-5", "205 lbs", "Nevada", "USA", "medium"),
+      nbaPlayer("Cody Martin", "", "", "F", "6-6", "205 lbs", "Nevada", "USA", "medium"),
+      nbaPlayer("Tyrese Martin", "PHI", "23", "F", "6-6", "215 lbs", "Connecticut", "USA", "hard"),
+      nbaPlayer("Jahmai Mashack", "MEM", "", "G", "6-4", "203 lbs", "Tennessee", "USA", "hard"),
+      nbaPlayer("Garrison Mathews", "", "", "G", "6-5", "215 lbs", "Lipscomb", "USA", "medium"),
+      nbaPlayer("Bennedict Mathurin", "LAC", "9", "G-F", "6-5", "210 lbs", "Arizona", "Canada", "easy"),
+      nbaPlayer("Karlo Matković", "NOP", "17", "F-C", "6-10", "231 lbs", "Mega Basket", "Bosnia and Herzegovina", "medium"),
+      nbaPlayer("Tyrese Maxey", "PHI", "0", "G", "6-2", "200 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Bez Mbeng", "UTA", "21", "G", "6-4", "185 lbs", "Yale", "USA", "hard"),
+      nbaPlayer("Miles McBride", "NYK", "2", "G", "6-2", "195 lbs", "West Virginia", "USA", "medium"),
+      nbaPlayer("Jared McCain", "OKC", "3", "G", "6-3", "195 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Mac McClung", "CHI", "5", "G", "6-2", "185 lbs", "Texas Tech", "USA", "medium"),
+      nbaPlayer("CJ McCollum", "ATL", "3", "G", "6-3", "190 lbs", "Lehigh", "USA", "easy"),
+      nbaPlayer("T.J. McConnell", "IND", "9", "G", "6-1", "190 lbs", "Arizona", "USA", "medium"),
+      nbaPlayer("Kevin McCullar Jr.", "NYK", "9", "G", "6-6", "210 lbs", "Kansas", "USA", "hard"),
+      nbaPlayer("Jaden McDaniels", "MIN", "3", "F", "6-9", "185 lbs", "Washington", "USA", "medium"),
+      nbaPlayer("Doug McDermott", "SAC", "7", "F", "6-7", "225 lbs", "Creighton", "USA", "medium"),
+      nbaPlayer("Bryce McGowens", "NOP", "11", "G", "6-6", "190 lbs", "Nebraska", "USA", "hard"),
+      nbaPlayer("Jordan McLaughlin", "SAS", "0", "G", "5-11", "185 lbs", "Southern California", "USA", "medium"),
+      nbaPlayer("Liam McNeeley", "CHA", "33", "F", "6-7", "210 lbs", "Connecticut", "USA", "medium"),
+      nbaPlayer("De'Anthony Melton", "GSW", "8", "G", "6-2", "200 lbs", "Southern California", "USA", "medium"),
+      nbaPlayer("Sam Merrill", "CLE", "5", "G", "6-4", "205 lbs", "Utah State", "USA", "medium"),
+      nbaPlayer("Khris Middleton", "DAL", "20", "F", "6-7", "222 lbs", "Texas A&M", "USA", "easy"),
+      nbaPlayer("Brandon Miller", "CHA", "24", "F", "6-7", "200 lbs", "Alabama", "USA", "easy"),
+      nbaPlayer("Emanuel Miller", "SAS", "14", "F", "6-5", "215 lbs", "TCU", "Canada", "hard"),
+      nbaPlayer("Jordan Miller", "LAC", "22", "G", "6-5", "194 lbs", "Miami", "USA", "hard"),
+      nbaPlayer("Leonard Miller", "CHI", "11", "F", "6-10", "220 lbs", "NBA G League Ignite", "Canada", "medium"),
+      nbaPlayer("Riley Minix", "CLE", "12", "F", "6-7", "230 lbs", "Morehead State", "USA", "hard"),
+      nbaPlayer("Josh Minott", "BKN", "00", "F", "6-8", "205 lbs", "Memphis", "USA", "hard"),
+      nbaPlayer("Yves Missi", "NOP", "21", "C", "6-11", "235 lbs", "Baylor", "Cameroon", "medium"),
+      nbaPlayer("Ajay Mitchell", "OKC", "25", "G", "6-4", "190 lbs", "California-Santa Barbara", "Belgium", "medium"),
+      nbaPlayer("Davion Mitchell", "MIA", "45", "G", "6-0", "202 lbs", "Baylor", "USA", "medium"),
+      nbaPlayer("Donovan Mitchell", "CLE", "45", "G", "6-2", "215 lbs", "Louisville", "USA", "easy"),
+      nbaPlayer("Evan Mobley", "CLE", "4", "C", "6-11", "215 lbs", "Southern California", "USA", "easy"),
+      nbaPlayer("Jonathan Mogbo", "TOR", "2", "F", "6-9", "225 lbs", "San Francisco", "USA", "medium"),
+      nbaPlayer("Malik Monk", "SAC", "0", "G", "6-3", "200 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Moses Moody", "GSW", "4", "G", "6-5", "211 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("Wendell Moore Jr.", "DET", "14", "G", "6-5", "215 lbs", "Duke", "USA", "hard"),
+      nbaPlayer("Alex Morales", "ORL", "", "G", "6-6", "210 lbs", "Wagner", "USA", "hard"),
+      nbaPlayer("Ja Morant", "MEM", "12", "G", "6-2", "174 lbs", "Murray State", "USA", "easy"),
+      nbaPlayer("Monte Morris", "", "", "G", "6-2", "183 lbs", "Iowa State", "USA", "medium"),
+      nbaPlayer("Trey Murphy III", "NOP", "25", "F", "6-8", "206 lbs", "Virginia", "USA", "easy"),
+      nbaPlayer("Dejounte Murray", "NOP", "5", "G", "6-4", "180 lbs", "Washington", "USA", "easy"),
+      nbaPlayer("Jamal Murray", "DEN", "27", "G", "6-4", "215 lbs", "Kentucky", "Canada", "easy"),
+      nbaPlayer("Keegan Murray", "SAC", "13", "F", "6-8", "225 lbs", "Iowa", "USA", "easy"),
+      nbaPlayer("Kris Murray", "POR", "24", "F", "6-8", "218 lbs", "Iowa", "USA", "medium"),
+      nbaPlayer("Collin Murray-Boyles", "TOR", "12", "F", "6-7", "245 lbs", "South Carolina", "USA", "medium"),
+      nbaPlayer("Svi Mykhailiuk", "UTA", "10", "G-F", "6-7", "205 lbs", "Kansas", "Ukraine", "medium"),
+      nbaPlayer("Pete Nance", "MIL", "35", "F", "6-9", "225 lbs", "Northwestern", "USA", "hard"),
+      nbaPlayer("Larry Nance Jr.", "CLE", "22", "F-C", "6-6", "245 lbs", "Wyoming", "USA", "medium"),
+      nbaPlayer("Grant Nelson", "", "", "F", "7-0", "215 lbs", "Alabama", "USA", "hard"),
+      nbaPlayer("Andrew Nembhard", "IND", "2", "G-F", "6-4", "191 lbs", "Gonzaga", "Canada", "medium"),
+      nbaPlayer("Ryan Nembhard", "DAL", "9", "G", "5-11", "180 lbs", "Gonzaga", "Canada", "medium"),
+      nbaPlayer("Aaron Nesmith", "IND", "23", "G-F", "6-5", "215 lbs", "Vanderbilt", "USA", "medium"),
+      nbaPlayer("Asa Newell", "ATL", "14", "F", "6-10", "220 lbs", "Georgia", "USA", "medium"),
+      nbaPlayer("Tristen Newton", "HOU", "13", "G", "6-5", "190 lbs", "Connecticut", "USA", "hard"),
+      nbaPlayer("Yanic Konan Niederhäuser", "LAC", "14", "C", "6-11", "242 lbs", "Penn State", "Switzerland", "hard"),
+      nbaPlayer("Zeke Nnaji", "DEN", "22", "F-C", "6-10", "240 lbs", "Arizona", "USA", "medium"),
+      nbaPlayer("Jusuf Nurkić", "UTA", "30", "C", "6-11", "290 lbs", "Cedevita", "Bosnia and Herzegovina", "easy"),
+      nbaPlayer("Josh Oduro", "NOP", "", "C", "6-9", "240 lbs", "Providence", "USA", "hard"),
+      nbaPlayer("Toby Okani", "", "", "F", "6-8", "210 lbs", "West Virginia", "USA", "hard"),
+      nbaPlayer("Josh Okogie", "HOU", "20", "G", "6-4", "213 lbs", "Georgia Tech", "Nigeria", "medium"),
+      nbaPlayer("Onyeka Okongwu", "ATL", "17", "F-C", "6-10", "240 lbs", "Southern California", "USA", "medium"),
+      nbaPlayer("Isaac Okoro", "CHI", "35", "F-G", "6-4", "225 lbs", "Auburn", "USA", "medium"),
+      nbaPlayer("Lachlan Olbrich", "CHI", "47", "C", "6-8", "236 lbs", "Illawarra", "Australia", "hard"),
+      nbaPlayer("Kelly Olynyk", "SAS", "8", "F-C", "7-0", "240 lbs", "Gonzaga", "Canada", "easy"),
+      nbaPlayer("Norchad Omier", "LAC", "", "F", "6-7", "248 lbs", "Miami", "Nicaragua", "hard"),
+      nbaPlayer("Royce O'Neale", "PHX", "00", "F", "6-6", "226 lbs", "Baylor", "USA", "medium"),
+      nbaPlayer("Kelly Oubre Jr.", "PHI", "9", "F-G", "6-8", "210 lbs", "Kansas", "USA", "medium"),
+      nbaPlayer("Chris Paul", "", "", "G", "6-0", "175 lbs", "Wake Forest", "USA", "easy"),
+      nbaPlayer("Cameron Payne", "", "", "G", "6-2", "183 lbs", "Murray State", "USA", "medium"),
+      nbaPlayer("Gary Payton II", "GSW", "0", "G", "6-2", "195 lbs", "Oregon State", "USA", "medium"),
+      nbaPlayer("Micah Peavy", "NOP", "14", "G-F", "6-7", "215 lbs", "Georgetown", "USA", "hard"),
+      nbaPlayer("Sean Pedulla", "LAC", "", "G", "6-1", "195 lbs", "Mississippi", "USA", "hard"),
+      nbaPlayer("Noah Penda", "ORL", "93", "G-F", "6-7", "215 lbs", "-", "France", "hard"),
+      nbaPlayer("Taelon Peter", "IND", "4", "G", "6-3", "185 lbs", "Liberty", "USA", "hard"),
+      nbaPlayer("Drew Peterson", "", "", "F", "6-8", "205 lbs", "USC", "USA", "hard"),
+      nbaPlayer("Julian Phillips", "MIN", "4", "F", "6-6", "201 lbs", "Tennessee", "USA", "hard"),
+      nbaPlayer("Jalen Pickett", "DEN", "24", "G", "6-2", "202 lbs", "Penn State", "USA", "medium"),
+      nbaPlayer("Scotty Pippen Jr.", "MEM", "1", "G", "6-2", "170 lbs", "Vanderbilt", "USA", "medium"),
+      nbaPlayer("Daeqwon Plowden", "SAC", "29", "G-F", "6-4", "216 lbs", "Bowling Green", "USA", "hard"),
+      nbaPlayer("Mason Plumlee", "SAS", "45", "F-C", "7-0", "254 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Brandin Podziemski", "GSW", "2", "G", "6-4", "205 lbs", "Santa Clara", "USA", "easy"),
+      nbaPlayer("Jakob Poeltl", "TOR", "19", "C", "7-0", "253 lbs", "Utah", "Austria", "easy"),
+      nbaPlayer("Jordan Poole", "NOP", "3", "G", "6-4", "194 lbs", "Michigan", "USA", "easy"),
+      nbaPlayer("Craig Porter Jr.", "CLE", "9", "G", "6-1", "180 lbs", "Wichita State", "USA", "medium"),
+      nbaPlayer("Kevin Porter Jr.", "MIL", "7", "G-F", "6-5", "203 lbs", "Southern California", "USA", "medium"),
+      nbaPlayer("Michael Porter Jr.", "BKN", "17", "F", "6-10", "218 lbs", "Missouri", "USA", "easy"),
+      nbaPlayer("Bobby Portis", "MIL", "9", "F", "6-9", "250 lbs", "Arkansas", "USA", "easy"),
+      nbaPlayer("Kristaps Porziņģis", "GSW", "7", "F-C", "7-2", "240 lbs", "Cajasol Sevilla", "Latvia", "easy"),
+      nbaPlayer("Quinten Post", "GSW", "21", "C", "7-0", "238 lbs", "Boston College", "Netherlands", "medium"),
+      nbaPlayer("Micah Potter", "IND", "11", "C", "6-9", "248 lbs", "Wisconsin", "USA", "hard"),
+      nbaPlayer("John Poulakidas", "DAL", "", "G", "6-6", "205 lbs", "Yale", "USA", "hard"),
+      nbaPlayer("Drake Powell", "BKN", "4", "G-F", "6-5", "195 lbs", "North Carolina", "USA", "hard"),
+      nbaPlayer("Dwight Powell", "DAL", "7", "F-C", "6-10", "240 lbs", "Stanford", "Canada", "medium"),
+      nbaPlayer("Norman Powell", "MIA", "24", "G", "6-3", "215 lbs", "UCLA", "USA", "medium"),
+      nbaPlayer("Taurean Prince", "MIL", "12", "F", "6-6", "218 lbs", "Baylor", "USA", "medium"),
+      nbaPlayer("Payton Pritchard", "BOS", "11", "G", "6-1", "195 lbs", "Oregon", "USA", "medium"),
+      nbaPlayer("Tyrese Proctor", "CLE", "24", "G", "6-4", "185 lbs", "Duke", "Australia", "medium"),
+      nbaPlayer("Olivier-Maxence Prosper", "MEM", "18", "F", "6-7", "230 lbs", "Marquette", "Canada", "medium"),
+      nbaPlayer("Zyon Pullin", "MIN", "15", "G", "6-4", "206 lbs", "Florida", "USA", "hard"),
+      nbaPlayer("Derik Queen", "NOP", "22", "C", "6-9", "250 lbs", "Maryland", "USA", "medium"),
+      nbaPlayer("Neemias Queta", "BOS", "88", "C", "7-0", "248 lbs", "Utah State", "Portugal", "medium"),
+      nbaPlayer("Immanuel Quickley", "TOR", "5", "G", "6-2", "190 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Julius Randle", "MIN", "30", "F-C", "6-9", "250 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Maxime Raynaud", "SAC", "42", "C", "7-1", "250 lbs", "Stanford", "France", "hard"),
+      nbaPlayer("Duop Reath", "", "", "C", "6-9", "245 lbs", "Louisiana State", "South Sudan", "medium"),
+      nbaPlayer("Austin Reaves", "LAL", "15", "G", "6-5", "197 lbs", "Oklahoma", "USA", "easy"),
+      nbaPlayer("Paul Reed", "DET", "7", "F", "6-9", "210 lbs", "DePaul", "USA", "medium"),
+      nbaPlayer("Julian Reese", "WAS", "", "F", "6-9", "230 lbs", "Maryland", "USA", "hard"),
+      nbaPlayer("Antonio Reeves", "CHA", "12", "G", "6-5", "205 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Naz Reid", "MIN", "11", "C-F", "6-9", "264 lbs", "Louisiana State", "USA", "easy"),
+      nbaPlayer("Will Richard", "GSW", "3", "G", "6-3", "206 lbs", "Florida", "USA", "hard"),
+      nbaPlayer("Nick Richards", "CHI", "13", "C", "6-11", "245 lbs", "Kentucky", "Jamaica", "medium"),
+      nbaPlayer("Jase Richardson", "ORL", "11", "G", "6-1", "180 lbs", "Michigan State", "USA", "hard"),
+      nbaPlayer("Kadary Richmond", "", "", "G", "6-6", "205 lbs", "St. John's, N.Y.", "USA", "hard"),
+      nbaPlayer("Will Riley", "WAS", "27", "F", "6-9", "180 lbs", "Illinois-Urbana-Champaign", "USA", "hard"),
+      nbaPlayer("Zaccharie Risacher", "ATL", "10", "F", "6-8", "200 lbs", "JL Bourg-en-Bresse", "France", "easy"),
+      nbaPlayer("Duncan Robinson", "DET", "55", "F", "6-7", "215 lbs", "Michigan", "USA", "medium"),
+      nbaPlayer("Mitchell Robinson", "NYK", "23", "C-F", "7-0", "240 lbs", "Western Kentucky", "USA", "easy"),
+      nbaPlayer("Orlando Robinson", "", "", "C", "6-10", "235 lbs", "Fresno State", "USA", "medium"),
+      nbaPlayer("Jeremiah Robinson-Earl", "", "", "F", "6-9", "240 lbs", "Villanova", "USA", "medium"),
+      nbaPlayer("David Roddy", "DEN", "45", "F", "6-5", "255 lbs", "Colorado State", "USA", "medium"),
+      nbaPlayer("Ryan Rollins", "MIL", "13", "G", "6-3", "180 lbs", "Toledo", "USA", "medium"),
+      nbaPlayer("Rayan Rupert", "MEM", "21", "G-F", "6-7", "205 lbs", "New Zealand Breakers", "France", "medium"),
+      nbaPlayer("D'Angelo Russell", "WAS", "5", "G", "6-3", "193 lbs", "Ohio State", "USA", "easy"),
+      nbaPlayer("Cormac Ryan", "MIL", "30", "G", "6-5", "205 lbs", "North Carolina", "USA", "hard"),
+      nbaPlayer("Domantas Sabonis", "SAC", "11", "F-C", "6-10", "240 lbs", "Gonzaga", "Lithuania", "easy"),
+      nbaPlayer("Tidjane Salaün", "CHA", "31", "F", "6-10", "207 lbs", "Cholet", "France", "medium"),
+      nbaPlayer("Hunter Sallis", "", "", "G", "6-4", "185 lbs", "Wake Forest", "USA", "hard"),
+      nbaPlayer("Kobe Sanders", "LAC", "4", "G", "6-8", "207 lbs", "Nevada", "USA", "hard"),
+      nbaPlayer("Payton Sandfort", "OKC", "14", "F", "6-7", "215 lbs", "Iowa", "USA", "hard"),
+      nbaPlayer("Gui Santos", "GSW", "15", "F", "6-7", "185 lbs", "Minas", "Brazil", "medium"),
+      nbaPlayer("Ben Saraf", "BKN", "77", "G", "6-6", "200 lbs", "Ratiopharm Ulm", "Israel", "hard"),
+      nbaPlayer("Dario Saric", "", "", "F-C", "6-10", "225 lbs", "Anadolu Efes", "Croatia", "medium"),
+      nbaPlayer("Alex Sarr", "WAS", "20", "C", "7-0", "205 lbs", "Washington Wizards", "France", "easy"),
+      nbaPlayer("Olivier Sarr", "CLE", "33", "C", "6-10", "240 lbs", "Kentucky", "France", "medium"),
+      nbaPlayer("Marcus Sasser", "DET", "25", "G", "6-1", "195 lbs", "Houston", "USA", "medium"),
+      nbaPlayer("Baylor Scheierman", "BOS", "55", "G", "6-6", "205 lbs", "Creighton", "USA", "medium"),
+      nbaPlayer("Dennis Schröder", "CLE", "8", "G", "6-1", "175 lbs", "Braunschweig", "Germany", "easy"),
+      nbaPlayer("Trevon Scott", "", "", "F", "6-8", "225 lbs", "Cincinnati", "USA", "hard"),
+      nbaPlayer("Mark Sears", "", "", "G", "6-0", "185 lbs", "Alabama", "USA", "hard"),
+      nbaPlayer("Alperen Sengun", "HOU", "28", "C", "6-11", "243 lbs", "Besiktas", "Turkey", "easy"),
+      nbaPlayer("Brice Sensabaugh", "UTA", "28", "F", "6-6", "235 lbs", "Ohio State", "USA", "medium"),
+      nbaPlayer("Collin Sexton", "CHI", "2", "G", "6-3", "190 lbs", "Alabama", "USA", "easy"),
+      nbaPlayer("Landry Shamet", "NYK", "44", "G", "6-5", "190 lbs", "Wichita State", "USA", "medium"),
+      nbaPlayer("Terrence Shannon Jr.", "MIN", "1", "G-F", "6-6", "215 lbs", "Illinois", "USA", "medium"),
+      nbaPlayer("Day'Ron Sharpe", "BKN", "20", "C", "6-10", "265 lbs", "North Carolina", "USA", "medium"),
+      nbaPlayer("Shaedon Sharpe", "POR", "17", "G", "6-5", "210 lbs", "Kentucky", "Canada", "easy"),
+      nbaPlayer("Jamal Shead", "TOR", "23", "G", "6-1", "200 lbs", "Houston", "USA", "medium"),
+      nbaPlayer("Ben Sheppard", "IND", "26", "G", "6-6", "190 lbs", "Belmont", "USA", "medium"),
+      nbaPlayer("Reed Sheppard", "HOU", "15", "G", "6-2", "185 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Max Shulga", "BOS", "44", "G", "6-4", "210 lbs", "Virginia Commonwealth", "Ukraine", "hard"),
+      nbaPlayer("Pascal Siakam", "IND", "43", "F", "6-8", "245 lbs", "New Mexico State", "Cameroon", "easy"),
+      nbaPlayer("Anfernee Simons", "CHI", "22", "G", "6-3", "200 lbs", "Edgewater HS (FL)", "USA", "easy"),
+      nbaPlayer("KJ Simpson", "DEN", "25", "G", "6-2", "189 lbs", "Colorado", "USA", "hard"),
+      nbaPlayer("Jericho Sims", "MIL", "00", "C", "6-10", "250 lbs", "Texas", "USA", "medium"),
+      nbaPlayer("Jalen Slawson", "IND", "18", "F", "6-7", "215 lbs", "Furman", "USA", "hard"),
+      nbaPlayer("Javon Small", "MEM", "10", "G", "6-1", "190 lbs", "West Virginia", "USA", "hard"),
+      nbaPlayer("Marcus Smart", "LAL", "36", "G", "6-3", "220 lbs", "Oklahoma State", "USA", "easy"),
+      nbaPlayer("Dru Smith", "MIA", "12", "G", "6-2", "203 lbs", "Missouri", "USA", "medium"),
+      nbaPlayer("Jalen Smith", "CHI", "25", "F-C", "6-8", "244 lbs", "Maryland", "USA", "medium"),
+      nbaPlayer("Malachi Smith", "BKN", "18", "G", "6-4", "205 lbs", "Gonzaga", "USA", "hard"),
+      nbaPlayer("Tolu Smith", "DET", "35", "F", "6-11", "", "Mississippi State", "USA", "hard"),
+      nbaPlayer("Tyler Smith", "DAL", "21", "F", "6-9", "224 lbs", "NBA G League Ignite", "USA", "medium"),
+      nbaPlayer("Jabari Smith Jr.", "HOU", "10", "F", "6-11", "220 lbs", "Auburn", "USA", "easy"),
+      nbaPlayer("Nick Smith Jr.", "LAL", "20", "G", "6-2", "185 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("Jeremy Sochan", "NYK", "20", "F", "6-8", "230 lbs", "Baylor", "Poland", "easy"),
+      nbaPlayer("Thomas Sorber", "OKC", "12", "C", "6-9", "250 lbs", "Georgetown", "USA", "hard"),
+      nbaPlayer("Cam Spencer", "MEM", "24", "G", "6-3", "205 lbs", "Connecticut", "USA", "medium"),
+      nbaPlayer("Pat Spencer", "GSW", "61", "G", "6-2", "205 lbs", "Northwestern", "USA", "hard"),
+      nbaPlayer("Isaiah Stevens", "SAC", "24", "G", "5-11", "185 lbs", "Colorado State", "USA", "hard"),
+      nbaPlayer("Isaiah Stewart", "DET", "28", "F-C", "6-8", "250 lbs", "Washington", "USA", "medium"),
+      nbaPlayer("Julian Strawther", "DEN", "3", "G", "6-6", "205 lbs", "Gonzaga", "USA", "medium"),
+      nbaPlayer("Max Strus", "CLE", "2", "G-F", "6-5", "215 lbs", "DePaul", "USA", "medium"),
+      nbaPlayer("Jalen Suggs", "ORL", "4", "G", "6-5", "205 lbs", "Gonzaga", "USA", "easy"),
+      nbaPlayer("Jae'Sean Tate", "HOU", "8", "F", "6-4", "230 lbs", "Ohio State", "USA", "medium"),
+      nbaPlayer("Jayson Tatum", "BOS", "0", "F-G", "6-8", "210 lbs", "Duke", "USA", "easy"),
+      nbaPlayer("Jahmyl Telfort", "", "", "G", "6-7", "", "-", "Canada", "hard"),
+      nbaPlayer("Garrett Temple", "TOR", "17", "G-F", "6-5", "195 lbs", "Louisiana State", "USA", "medium"),
+      nbaPlayer("Dalen Terry", "PHI", "14", "F", "6-6", "210 lbs", "Arizona", "USA", "medium"),
+      nbaPlayer("Adou Thiero", "LAL", "1", "G", "6-7", "220 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("Cam Thomas", "", "", "G", "6-3", "210 lbs", "Louisiana State", "Japan", "easy"),
+      nbaPlayer("Amen Thompson", "HOU", "1", "G-F", "6-7", "200 lbs", "Overtime Elite", "USA", "easy"),
+      nbaPlayer("Ausar Thompson", "DET", "9", "G-F", "6-7", "205 lbs", "Overtime Elite", "USA", "easy"),
+      nbaPlayer("Ethan Thompson", "IND", "55", "G", "6-4", "195 lbs", "Oregon State", "Puerto Rico", "hard"),
+      nbaPlayer("Klay Thompson", "DAL", "31", "G", "6-5", "220 lbs", "Washington State", "USA", "easy"),
+      nbaPlayer("Matisse Thybulle", "POR", "4", "G-F", "6-5", "202 lbs", "Washington", "USA", "medium"),
+      nbaPlayer("Xavier Tillman", "CHA", "26", "F", "6-8", "245 lbs", "Michigan State", "USA", "medium"),
+      nbaPlayer("Drew Timme", "LAL", "17", "F", "6-9", "235 lbs", "Gonzaga", "USA", "medium"),
+      nbaPlayer("Nae'Qwan Tomlin", "CLE", "35", "F", "6-8", "210 lbs", "Memphis", "USA", "hard"),
+      nbaPlayer("John Tonje", "BOS", "8", "G", "6-4", "218 lbs", "Wisconsin", "USA", "hard"),
+      nbaPlayer("Nikola Topić", "OKC", "44", "G", "6-6", "200 lbs", "Crvena zvezda", "Serbia", "medium"),
+      nbaPlayer("Jacob Toppin", "", "", "F", "6-9", "200 lbs", "Kentucky", "USA", "hard"),
+      nbaPlayer("Obi Toppin", "IND", "1", "F", "6-9", "220 lbs", "Dayton", "USA", "medium"),
+      nbaPlayer("Karl-Anthony Towns", "NYK", "32", "C-F", "7-0", "248 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("Nolan Traore", "BKN", "88", "G", "6-3", "185 lbs", "Saint-Quentin", "France", "medium"),
+      nbaPlayer("Luke Travers", "", "", "F", "6-6", "207 lbs", "Rockingham Flames (Aus.)", "Australia", "hard"),
+      nbaPlayer("Gary Trent Jr.", "MIL", "5", "G", "6-5", "204 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Oscar Tshiebwe", "UTA", "34", "F-C", "6-8", "255 lbs", "Kentucky", "DRC", "medium"),
+      nbaPlayer("Myles Turner", "MIL", "3", "C-F", "6-11", "250 lbs", "Texas", "USA", "easy"),
+      nbaPlayer("Hunter Tyson", "", "", "F", "6-8", "215 lbs", "Clemson", "USA", "hard"),
+      nbaPlayer("Jaylon Tyson", "CLE", "20", "G-F", "6-6", "215 lbs", "California", "USA", "medium"),
+      nbaPlayer("Stanley Umude", "", "", "G", "6-6", "210 lbs", "Arkansas", "USA", "hard"),
+      nbaPlayer("Jonas Valančiūnas", "DEN", "17", "C", "6-11", "265 lbs", "Lietuvos rytas Vilnius", "Lithuania", "easy"),
+      nbaPlayer("Jarred Vanderbilt", "LAL", "2", "F", "6-8", "214 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Fred VanVleet", "HOU", "5", "G", "6-0", "197 lbs", "Wichita State", "USA", "easy"),
+      nbaPlayer("Devin Vassell", "SAS", "24", "G-F", "6-5", "200 lbs", "Florida State", "USA", "easy"),
+      nbaPlayer("Gabe Vincent", "ATL", "4", "G", "6-2", "200 lbs", "California-Santa Barbara", "USA", "medium"),
+      nbaPlayer("Nikola Vučević", "BOS", "4", "C", "6-9", "265 lbs", "Southern California", "Montenegro", "easy"),
+      nbaPlayer("Tristan Vukcevic", "WAS", "00", "F", "7-0", "220 lbs", "Real Madrid", "Italy", "medium"),
+      nbaPlayer("Dean Wade", "CLE", "32", "F-C", "6-9", "228 lbs", "Kansas State", "USA", "medium"),
+      nbaPlayer("Franz Wagner", "ORL", "22", "F", "6-10", "220 lbs", "Michigan", "Germany", "easy"),
+      nbaPlayer("Moritz Wagner", "ORL", "21", "F-C", "6-11", "245 lbs", "Michigan", "Germany", "easy"),
+      nbaPlayer("Jabari Walker", "PHI", "33", "F", "6-7", "237 lbs", "Colorado", "USA", "medium"),
+      nbaPlayer("Jarace Walker", "IND", "5", "F", "6-7", "235 lbs", "Houston", "USA", "medium"),
+      nbaPlayer("Cason Wallace", "OKC", "22", "G", "6-3", "195 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Keaton Wallace", "ATL", "2", "G", "6-3", "185 lbs", "Texas-San Antonio", "USA", "hard"),
+      nbaPlayer("Jordan Walsh", "BOS", "27", "G", "6-6", "205 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("Ja'Kobe Walter", "TOR", "14", "G", "6-4", "180 lbs", "Baylor", "USA", "medium"),
+      nbaPlayer("Kel'el Ware", "MIA", "7", "C", "7-0", "230 lbs", "Indiana", "USA", "medium"),
+      nbaPlayer("P.J. Washington", "DAL", "25", "F", "6-7", "230 lbs", "Kentucky", "USA", "easy"),
+      nbaPlayer("TyTy Washington Jr.", "LAC", "14", "G", "6-3", "195 lbs", "Kentucky", "USA", "medium"),
+      nbaPlayer("Lindy Waters III", "SAS", "43", "F", "6-5", "210 lbs", "Oklahoma State", "USA", "medium"),
+      nbaPlayer("Trendon Watford", "PHI", "12", "G-F", "6-8", "245 lbs", "Louisiana State", "USA", "medium"),
+      nbaPlayer("Jamir Watkins", "WAS", "5", "F", "6-6", "210 lbs", "Florida State", "USA", "hard"),
+      nbaPlayer("Peyton Watson", "DEN", "8", "G", "6-8", "200 lbs", "UCLA", "USA", "medium"),
+      nbaPlayer("Jaylen Wells", "MEM", "0", "F", "6-7", "", "Washington State", "USA", "medium"),
+      nbaPlayer("Victor Wembanyama", "SAS", "1", "F-C", "7-4", "235 lbs", "Metropolitans 92", "France", "easy"),
+      nbaPlayer("Blake Wesley", "POR", "1", "G", "6-4", "190 lbs", "Notre Dame", "USA", "medium"),
+      nbaPlayer("Russell Westbrook", "SAC", "18", "G", "6-4", "200 lbs", "UCLA", "USA", "easy"),
+      nbaPlayer("Coby White", "CHA", "3", "G", "6-4", "210 lbs", "North Carolina", "USA", "easy"),
+      nbaPlayer("Derrick White", "BOS", "9", "G", "6-4", "190 lbs", "Colorado", "USA", "easy"),
+      nbaPlayer("Dariq Whitehead", "", "", "G-F", "6-6", "220 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Cam Whitmore", "WAS", "1", "F", "6-6", "230 lbs", "Villanova", "USA", "medium"),
+      nbaPlayer("Aaron Wiggins", "OKC", "21", "G", "6-5", "190 lbs", "Maryland", "USA", "medium"),
+      nbaPlayer("Andrew Wiggins", "MIA", "22", "F", "6-6", "197 lbs", "Kansas", "Canada", "easy"),
+      nbaPlayer("Alondes Williams", "", "", "G", "6-4", "210 lbs", "Wake Forest", "USA", "hard"),
+      nbaPlayer("Amari Williams", "BOS", "77", "F-C", "6-11", "250 lbs", "Kentucky", "United Kingdom", "hard"),
+      nbaPlayer("Brandon Williams", "DAL", "10", "G", "6-1", "190 lbs", "Arizona", "USA", "hard"),
+      nbaPlayer("Cody Williams", "UTA", "5", "F", "6-8", "190 lbs", "Colorado", "USA", "medium"),
+      nbaPlayer("Grant Williams", "CHA", "2", "F", "6-7", "236 lbs", "Tennessee", "USA", "medium"),
+      nbaPlayer("Jalen Williams", "OKC", "8", "G-F", "6-5", "211 lbs", "Santa Clara", "USA", "easy"),
+      nbaPlayer("Jaylin Williams", "OKC", "6", "F", "6-9", "240 lbs", "Arkansas", "USA", "medium"),
+      nbaPlayer("Kenrich Williams", "OKC", "34", "G-F", "6-7", "210 lbs", "TCU", "USA", "medium"),
+      nbaPlayer("Mark Williams", "PHX", "15", "C", "7-1", "240 lbs", "Duke", "USA", "medium"),
+      nbaPlayer("Nate Williams", "GSW", "19", "G", "6-5", "205 lbs", "Buffalo", "USA", "hard"),
+      nbaPlayer("Patrick Williams", "CHI", "44", "F", "6-6", "235 lbs", "Florida State", "USA", "medium"),
+      nbaPlayer("Ziaire Williams", "BKN", "1", "F", "6-9", "185 lbs", "Stanford", "USA", "medium"),
+      nbaPlayer("Robert Williams III", "POR", "35", "C-F", "6-9", "249 lbs", "Texas A&M", "USA", "medium"),
+      nbaPlayer("Vince Williams Jr.", "", "", "G", "6-4", "205 lbs", "Va Commonwealth", "USA", "medium"),
+      nbaPlayer("Lucas Williamson", "", "", "G", "6-4", "205 lbs", "Loyola (IL)", "USA", "hard"),
+      nbaPlayer("Zion Williamson", "NOP", "1", "F", "6-6", "284 lbs", "Duke", "USA", "easy"),
+      nbaPlayer("Jalen Wilson", "BKN", "22", "F", "6-6", "220 lbs", "Kansas", "USA", "medium"),
+      nbaPlayer("James Wiseman", "", "", "C", "6-11", "240 lbs", "Memphis", "USA", "medium"),
+      nbaPlayer("Danny Wolf", "BKN", "2", "F", "6-11", "250 lbs", "Michigan", "USA", "hard"),
+      nbaPlayer("Guerschon Yabusele", "CHI", "28", "F", "6-7", "265 lbs", "Rouen, France", "France", "medium"),
+      nbaPlayer("Yang Hansen", "POR", "16", "C", "7-1", "270 lbs", "-", "China", "medium"),
+      nbaPlayer("Jahmir Young", "MIA", "17", "G", "6-0", "185 lbs", "Maryland", "USA", "hard"),
+      nbaPlayer("Trae Young", "WAS", "3", "G", "6-2", "164 lbs", "Oklahoma", "USA", "easy"),
+      nbaPlayer("Chris Youngblood", "POR", "3", "G", "6-4", "", "Alabama", "USA", "hard"),
+      nbaPlayer("Omer Yurtseven", "", "", "C", "6-11", "275 lbs", "Georgetown", "Turkey", "medium"),
+      nbaPlayer("Rocco Zikarsky", "MIN", "44", "C", "7-3", "227 lbs", "-", "Australia", "medium"),
+      nbaPlayer("Ivica Zubac", "IND", "40", "C", "7-0", "240 lbs", "Mega Basket", "Croatia", "easy")
+    ];
+
+    const trueFalseQuestions = [
+      { fr: "Une équipe NBA joue 82 matchs en saison régulière.", en: "An NBA team plays 82 regular-season games.", answer: true },
+      { fr: "La NBA utilise une ligne à 3 points identique à celle du basket universitaire.", en: "The NBA uses the exact same three-point line as college basketball.", answer: false },
+      { fr: "Une conférence NBA contient 15 équipes.", en: "An NBA conference has 15 teams.", answer: true },
+      { fr: "Un joueur NBA est exclu après 5 fautes personnelles.", en: "An NBA player fouls out after 5 personal fouls.", answer: false },
+      { fr: "Le match NBA se joue en 4 quart-temps.", en: "An NBA game is played in 4 quarters.", answer: true },
+      { fr: "La conférence Est et la conférence Ouest existent en NBA.", en: "The Eastern and Western Conferences exist in the NBA.", answer: true }
+    ];
+
+    const themeStorageKey = "basketball-site-theme";
+    let currentLang = "fr";
+    let activePanel = "picker";
+    let currentDifficulty = "easy";
+    let dailyTarget = null;
+    let guessHistory = [];
+    let guessSolved = false;
+    let countryCurrent = null;
+    let countryAnswered = false;
+
+    const els = {
+      quizPicker: document.getElementById("quizPicker"),
+      dailyPanel: document.getElementById("dailyPanel"),
+      countryPanel: document.getElementById("countryPanel"),
+      tfPanel: document.getElementById("tfPanel"),
+      startDailyButton: document.getElementById("startDailyButton"),
+      startCountryButton: document.getElementById("startCountryButton"),
+      startTfButton: document.getElementById("startTfButton"),
+      backDailyButton: document.getElementById("backDailyButton"),
+      backCountryButton: document.getElementById("backCountryButton"),
+      backTfButton: document.getElementById("backTfButton"),
+      nextCountryButton: document.getElementById("nextCountryButton"),
+      guessInput: document.getElementById("guessInput"),
+      guessButton: document.getElementById("guessButton"),
+      guessStatus: document.getElementById("guessStatus"),
+      guessesContainer: document.getElementById("guessesContainer"),
+      playersList: document.getElementById("playersList"),
+      mysteryPhoto: document.getElementById("mysteryPhoto"),
+      mysteryLabel: document.getElementById("mysteryLabel"),
+      dailyMeta: document.getElementById("dailyMeta"),
+      countryPhoto: document.getElementById("countryPhoto"),
+      countryPlayerName: document.getElementById("countryPlayerName"),
+      countryPlayerTeam: document.getElementById("countryPlayerTeam"),
+      countryOptions: document.getElementById("countryOptions"),
+      countryStatus: document.getElementById("countryStatus"),
+      tfList: document.getElementById("tfList"),
+      playersTable: document.getElementById("playersTable"),
+      themeToggle: document.getElementById("themeToggle")
+    };
+
+    function normalize(value) {
+      return String(value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\w\s.-]/g, "")
+        .trim();
+    }
+
+    function initials(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+    }
+
+    function heightToInches(height) {
+      const [feet, inches] = String(height || "0-0").split("-").map((part) => Number(part));
+      return (feet || 0) * 12 + (inches || 0);
+    }
+
+    function numberValue(number) {
+      if (number === "00") return 0;
+      const parsed = Number(number);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function weightValue(weight) {
+      const parsed = Number(String(weight || "").replace(/[^\d]/g, ""));
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function fullTeam(player) {
+      return player.team ? teamNames[player.team] || player.team : translations[currentLang].freeAgent;
+    }
+
+    function conference(player) {
+      if (!player.team) return translations[currentLang].none;
+      const key = teamConference[player.team];
+      return key ? translations[currentLang][key] : translations[currentLang].none;
+    }
+
+    function displayNumber(player) {
+      return player.number ? player.number : translations[currentLang].noNumber;
+    }
+
+    function displayWeight(player) {
+      return player.weight || translations[currentLang].none;
+    }
+
+    function todayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    }
+
+    function hashString(value) {
+      let hash = 0;
+      for (let i = 0; i < value.length; i += 1) {
+        hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+      }
+      return hash;
+    }
+
+    function shuffle(array) {
+      const copy = array.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function difficultyPool() {
+      const pool = players.filter((player) => player.difficulty === currentDifficulty);
+      return pool.length ? pool : players;
+    }
+
+    function setPanel(panelName) {
+      activePanel = panelName;
+      els.quizPicker.style.display = panelName === "picker" ? "grid" : "none";
+      els.dailyPanel.classList.toggle("show", panelName === "daily");
+      els.countryPanel.classList.toggle("show", panelName === "country");
+      els.tfPanel.classList.toggle("show", panelName === "tf");
+    }
+
+    function updateThemeLabel() {
+      els.themeToggle.textContent = document.body.dataset.theme === "dark"
+        ? translations[currentLang].lightMode
+        : translations[currentLang].darkMode;
+    }
+
+    function applyTheme(theme) {
+      document.body.dataset.theme = theme;
+      localStorage.setItem(themeStorageKey, theme);
+      updateThemeLabel();
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.dataset.i18n;
+        if (translations[lang][key]) node.textContent = translations[lang][key];
+      });
+      document.querySelectorAll(".lang-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.lang === lang);
+      });
+      els.guessInput.placeholder = lang === "fr" ? "Exemple : Stephen Curry" : "Example: Stephen Curry";
+      renderPlayersTable();
+      if (activePanel === "daily") {
+        refreshDailyHeader();
+        renderGuessHistory();
+        refreshGuessStatus();
+      }
+      if (activePanel === "country") renderCountryRound(false);
+      if (activePanel === "tf") renderTrueFalse();
+      updateThemeLabel();
+    }
+
+    function startDaily() {
+      const pool = difficultyPool();
+      const index = hashString(`${todayKey()}-${currentDifficulty}`) % pool.length;
+      dailyTarget = pool[index];
+      guessHistory = [];
+      guessSolved = false;
+      els.guessInput.value = "";
+      els.guessesContainer.innerHTML = "";
+      refreshDailyHeader();
+      refreshGuessStatus();
+    }
+
+    function refreshDailyHeader() {
+      els.mysteryPhoto.textContent = guessSolved && dailyTarget ? initials(dailyTarget.name) : "?";
+      els.mysteryLabel.textContent = guessSolved && dailyTarget ? dailyTarget.name : translations[currentLang].mystery;
+      const label = translations[currentLang][currentDifficulty];
+      els.dailyMeta.textContent = `${translations[currentLang].dailyInfo} ${label} · ${difficultyPool().length} joueurs`;
+    }
+
+    function compareText(guess, target) {
+      return normalize(guess) === normalize(target) ? "match" : "miss";
+    }
+
+    function compareNumeric(guess, target) {
+      if (guess === null || target === null) return { state: guess === target ? "match" : "miss", suffix: "" };
+      if (guess === target) return { state: "match", suffix: "" };
+      return { state: "near", suffix: guess < target ? " ↑" : " ↓" };
+    }
+
+    function comparePosition(guess, target) {
+      if (guess === target) return "match";
+      const guessParts = guess.split("-");
+      const targetParts = target.split("-");
+      return guessParts.some((part) => targetParts.includes(part)) ? "near" : "miss";
+    }
+
+    function guessCells(player) {
+      const target = dailyTarget;
+      const heightCompare = compareNumeric(heightToInches(player.height), heightToInches(target.height));
+      const numberCompare = compareNumeric(numberValue(player.number), numberValue(target.number));
+      const weightCompare = compareNumeric(weightValue(player.weight), weightValue(target.weight));
+      return [
+        { label: translations[currentLang].fieldCountry, value: player.country, state: compareText(player.country, target.country) },
+        { label: translations[currentLang].fieldTeam, value: fullTeam(player), state: compareText(player.team, target.team) },
+        { label: translations[currentLang].fieldConference, value: conference(player), state: compareText(teamConference[player.team], teamConference[target.team]) },
+        { label: translations[currentLang].fieldNumber, value: `${displayNumber(player)}${numberCompare.suffix}`, state: numberCompare.state },
+        { label: translations[currentLang].fieldPosition, value: player.position, state: comparePosition(player.position, target.position) },
+        { label: translations[currentLang].fieldHeight, value: `${player.height}${heightCompare.suffix}`, state: heightCompare.state },
+        { label: translations[currentLang].fieldWeight, value: `${displayWeight(player)}${weightCompare.suffix}`, state: weightCompare.state },
+        { label: translations[currentLang].fieldLastAttended, value: player.lastAttended || translations[currentLang].none, state: compareText(player.lastAttended, target.lastAttended) }
+      ];
+    }
+
+    function renderGuessHistory() {
+      els.guessesContainer.innerHTML = "";
+      guessHistory.slice().reverse().forEach((player) => {
+        const row = document.createElement("article");
+        row.className = "guess-row";
+        row.innerHTML = `
+          <div class="guess-player">
+            <div class="player-photo small">${initials(player.name)}</div>
+            <span>${player.name}</span>
+          </div>
+          <div class="guess-grid">
+            ${guessCells(player).map((cell) => `
+              <div class="cell ${cell.state}">
+                <div class="cell-label">${cell.label}</div>
+                <div class="cell-value">${cell.value}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        els.guessesContainer.appendChild(row);
+      });
+    }
+
+    function refreshGuessStatus(type = "") {
+      if (guessSolved) {
+        els.guessStatus.className = "status good";
+        els.guessStatus.textContent = `${translations[currentLang].guessWin} ${dailyTarget.name}.`;
+        return;
+      }
+      els.guessStatus.className = `status ${type}`;
+      els.guessStatus.textContent = guessHistory.length ? translations[currentLang].guessMiss : translations[currentLang].guessPrompt;
+    }
+
+    function submitGuess() {
+      const typed = normalize(els.guessInput.value);
+      if (!typed) {
+        els.guessStatus.className = "status bad";
+        els.guessStatus.textContent = translations[currentLang].guessNeedName;
+        return;
+      }
+
+      const player = players.find((item) => normalize(item.name) === typed);
+      if (!player) {
+        els.guessStatus.className = "status bad";
+        els.guessStatus.textContent = translations[currentLang].guessUnknown;
+        return;
+      }
+
+      if (guessHistory.some((item) => normalize(item.name) === typed)) {
+        els.guessStatus.className = "status bad";
+        els.guessStatus.textContent = translations[currentLang].guessDuplicate;
+        return;
+      }
+
+      guessHistory.push(player);
+      guessSolved = normalize(player.name) === normalize(dailyTarget.name);
+      els.guessInput.value = "";
+      renderGuessHistory();
+      refreshDailyHeader();
+      refreshGuessStatus();
+    }
+
+    function renderCountryRound(advance = true) {
+      if (advance || !countryCurrent) {
+        countryCurrent = shuffle(players)[0];
+        countryAnswered = false;
+      }
+      els.countryPhoto.textContent = initials(countryCurrent.name);
+      els.countryPlayerName.textContent = countryCurrent.name;
+      els.countryPlayerTeam.textContent = fullTeam(countryCurrent);
+      els.countryOptions.innerHTML = "";
+      const allCountries = Array.from(new Set(players.map((player) => player.country))).sort();
+      const options = shuffle([
+        countryCurrent.country,
+        ...shuffle(allCountries.filter((country) => country !== countryCurrent.country)).slice(0, 5)
+      ]);
+      options.forEach((country) => {
+        const button = document.createElement("button");
+        button.className = "answer-btn";
+        button.textContent = country;
+        if (countryAnswered && country === countryCurrent.country) button.classList.add("correct");
+        button.addEventListener("click", () => {
+          if (countryAnswered) return;
+          countryAnswered = true;
+          const good = country === countryCurrent.country;
+          button.classList.add(good ? "correct" : "wrong");
+          Array.from(els.countryOptions.children).forEach((child) => {
+            if (child.textContent === countryCurrent.country) child.classList.add("correct");
+          });
+          els.countryStatus.className = `status ${good ? "good" : "bad"}`;
+          els.countryStatus.textContent = `${good ? translations[currentLang].countryGood : translations[currentLang].countryBad} ${countryCurrent.name} · ${countryCurrent.country}.`;
+        });
+        els.countryOptions.appendChild(button);
+      });
+      els.countryStatus.className = "status";
+      els.countryStatus.textContent = "";
+    }
+
+    function renderTrueFalse() {
+      els.tfList.innerHTML = "";
+      trueFalseQuestions.forEach((question) => {
+        const item = document.createElement("article");
+        item.className = "tf-item";
+        item.innerHTML = `
+          <p class="tf-question">${question[currentLang]}</p>
+          <div class="answer-row">
+            <button class="answer-btn" data-answer="true">${translations[currentLang].answerTrue}</button>
+            <button class="answer-btn" data-answer="false">${translations[currentLang].answerFalse}</button>
+          </div>
+          <div class="status"></div>
+        `;
+        const status = item.querySelector(".status");
+        item.querySelectorAll(".answer-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            const good = (button.dataset.answer === "true") === question.answer;
+            button.classList.add(good ? "correct" : "wrong");
+            status.className = `status ${good ? "good" : "bad"}`;
+            status.textContent = good ? translations[currentLang].correct : `${translations[currentLang].wrong} ${question.answer ? translations[currentLang].answerTrue : translations[currentLang].answerFalse}.`;
+          });
+        });
+        els.tfList.appendChild(item);
+      });
+    }
+
+    function renderPlayersTable() {
+      els.playersTable.innerHTML = players.map((player) => `
+        <tr>
+          <td>${player.name}</td>
+          <td>${fullTeam(player)}</td>
+          <td>${displayNumber(player)}</td>
+          <td>${player.position}</td>
+          <td>${player.height}</td>
+          <td>${displayWeight(player)}</td>
+          <td>${player.lastAttended || translations[currentLang].none}</td>
+          <td>${player.country}</td>
+        </tr>
+      `).join("");
+    }
+
+    function fillDatalist() {
+      els.playersList.innerHTML = players
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((player) => `<option value="${player.name}"></option>`)
+        .join("");
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((button) => {
+      button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+    });
+
+    document.querySelectorAll(".difficulty-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        currentDifficulty = button.dataset.difficulty;
+        document.querySelectorAll(".difficulty-btn").forEach((item) => {
+          item.classList.toggle("active", item.dataset.difficulty === currentDifficulty);
+        });
+        startDaily();
+      });
+    });
+
+    els.themeToggle.addEventListener("click", () => {
+      applyTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+    });
+
+    els.startDailyButton.addEventListener("click", () => {
+      setPanel("daily");
+      startDaily();
+    });
+    els.startCountryButton.addEventListener("click", () => {
+      setPanel("country");
+      renderCountryRound(true);
+    });
+    els.startTfButton.addEventListener("click", () => {
+      setPanel("tf");
+      renderTrueFalse();
+    });
+    els.backDailyButton.addEventListener("click", () => setPanel("picker"));
+    els.backCountryButton.addEventListener("click", () => setPanel("picker"));
+    els.backTfButton.addEventListener("click", () => setPanel("picker"));
+    els.nextCountryButton.addEventListener("click", () => renderCountryRound(true));
+    els.guessButton.addEventListener("click", submitGuess);
+    els.guessInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") submitGuess();
+    });
+
+    fillDatalist();
+    applyLanguage("fr");
+    applyTheme(localStorage.getItem(themeStorageKey) || "light");
+    renderPlayersTable();
+  </script>
+</body>
+</html>
